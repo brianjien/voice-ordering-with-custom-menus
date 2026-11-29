@@ -1,0 +1,83 @@
+{
+  "id": "demo-restaurant",
+  "items": [
+    {
+      "id": "pizza", "name": "pizza", "aliases": ["pie"],
+      "sizes": ["small", "medium", "large"], "default_size": "medium",
+      "styles": [{"id": "thin_crust", "name": "thin crust"}, {"id": "deep_dish", "name": "deep dish"}, "vegetarian"],
+      "customizations": [
+        {"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]},
+        {"id": "onion", "name": "onions"},
+        {"id": "pepperoni", "name": "pepperoni"},
+        {"id": "mushroom", "name": "mushrooms"},
+        {"id": "ham", "name": "ham"},
+        {"id": "pepper", "name": "peppers"},
+        {"id": "olive", "name": "black olives", "aliases": ["olives"]},
+        {"id": "bacon", "name": "bacon", "available": false}
+      ]
+    },
+    {
+      "id": "burger", "name": "hamburger", "aliases": ["burger", "buger"],
+      "customizations": [
+        {"id": "onion", "name": "onions"}, {"id": "pickle", "name": "pickles"},
+        {"id": "lettuce", "name": "lettuce"}, {"id": "tomato", "name": "tomatoes"},
+        {"id": "ketchup", "name": "ketchup"}, {"id": "mayo", "name": "mayo", "aliases": ["mayonnaise"]},
+        {"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]}
+      ]
+    },
+    {
+      "id": "cheeseburger", "name": "cheeseburger",
+      "customizations": [
+        {"id": "onion", "name": "onions"}, {"id": "pickle", "name": "pickles"},
+        {"id": "lettuce", "name": "lettuce"}, {"id": "tomato", "name": "tomatoes"},
+        {"id": "ketchup", "name": "ketchup"}, {"id": "mayo", "name": "mayo", "aliases": ["mayonnaise"]},
+        {"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]}
+      ]
+    },
+    {
+      "id": "turkey_sandwich", "name": "turkey sandwich", "aliases": ["turkey sub"],
+      "customizations": [
+        {"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]},
+        {"id": "mayo", "name": "mayo", "aliases": ["mayonnaise"]},
+        {"id": "lettuce", "name": "lettuce"}, {"id": "tomato", "name": "tomatoes"}
+      ]
+    },
+    {
+      "id": "chicken_sandwich", "name": "chicken sandwich", "aliases": ["grilled chicken sandwich"],
+      "customizations": [{"id": "mayo", "name": "mayo"}, {"id": "lettuce", "name": "lettuce"}]
+    },
+    {
+      "id": "burrito", "name": "burrito",
+      "customizations": [
+        {"id": "chicken", "name": "chicken"}, {"id": "steak", "name": "steak"},
+        {"id": "black_beans", "name": "black beans", "aliases": ["beans"]},
+        {"id": "white_rice", "name": "white rice", "aliases": ["rice"]},
+        {"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]},
+        {"id": "salsa", "name": "salsa"}
+      ]
+    },
+    {
+      "id": "fries", "name": "fries", "aliases": ["french fries", "fry"],
+      "sizes": ["small", "medium", "large"], "default_size": "medium",
+      "customizations": [{"id": "salt", "name": "salt", "amounts": ["regular", "extra", "light"]}, {"id": "cheese", "name": "cheese"}]
+    },
+    {
+      "id": "coke", "name": "coke", "aliases": ["coca cola"],
+      "sizes": ["small", "medium", "large"], "default_size": "medium",
+      "containers": ["cup", "bottle", "can"],
+      "volumes": [{"id": "20oz", "name": "20 ounce", "aliases": ["20oz", "20 oz", "20 fl ounce"]}],
+      "customizations": [{"id": "ice", "name": "ice", "amounts": ["regular", "extra", "light"]}]
+    },
+    {
+      "id": "latte", "name": "latte",
+      "sizes": ["small", "medium", "large"], "default_size": "medium",
+      "styles": ["hot", "iced"],
+      "customizations": [{"id": "sugar", "name": "sugar", "amounts": ["regular", "extra", "light"]}, {"id": "milk", "name": "milk"}]
+    },
+    {
+      "id": "salad", "name": "caesar salad", "aliases": ["salad"],
+      "customizations": [{"id": "crouton", "name": "croutons"}, {"id": "cheese", "name": "cheese"}]
+    },
+    {"id": "milkshake", "name": "milkshake", "available": false}
+  ]
+}
