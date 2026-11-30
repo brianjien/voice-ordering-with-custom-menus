@@ -40,7 +40,7 @@ python -m voice_ordering order --menu menus/demo.json --text "can i have a 1 bur
 python -m voice_ordering order --menu menus/demo.json --text "one burger start over two large pizzas"
 ```
 
-Use `--menu path/to/menu.json` to test another menu in the same format.
+See [Custom Menus](#custom-menus) for a BERT example using a different menu.
 
 Evaluate the model on the validation dataset:
 
@@ -68,9 +68,7 @@ scored once, even if BERT splits it into several subwords. The validation
 entity micro-F1 selects the saved checkpoint. On a CUDA GPU, add `--fp16`
 for mixed precision. If a GPU runs out of memory, lower `--batch-size`.
 
-For Colab, open [the BERT notebook](notebooks/train_bert.ipynb), choose a GPU,
-and make this checkout available under `/content/voice-ordering-bert`.
-The notebook has the same training and evaluation commands.
+
 
 Training saves the checkpoint and tokenizer under `artifacts/bert/model/`.
 The same output directory also contains `metrics.json`,
@@ -87,4 +85,47 @@ python -m voice_ordering evaluate-orders --menu menus/demo.json \
   --output artifacts/bert/order_dev_metrics.json
 ```
 
+## Custom Menus
 
+Use `--menu` to choose a restaurant menu for the same trained model. The
+[McDonald's sample menu](menus/mcdonalds.json) includes five items, aliases,
+and example sizes and customizations for local testing. 
+
+From the project root, use the trained BERT checkpoint to try this order.
+
+```bash
+.venv/bin/python -m voice_ordering order --backend bert \
+  --menu menus/mcdonalds.json \
+  --text "one Big Mac without pickles and two large french fries"
+```
+
+The result contains one Big Mac without pickles and two large fries.
+`needs_clarification` is `false` and `issues` is empty.
+
+Result:
+```bash
+{
+  "menu_id": "mcdonalds-us-sample",
+  "lines": [
+    {
+      "menu_item_id": "big_mac",
+      "quantity": 1,
+      "size": null,
+      "customizations": [
+        {
+          "option_id": "pickle",
+          "action": "remove"
+        }
+      ]
+    },
+    {
+      "menu_item_id": "fries",
+      "quantity": 2,
+      "size": "large",
+      "customizations": []
+    }
+  ],
+  "needs_clarification": false,
+  "issues": []
+}
+```
