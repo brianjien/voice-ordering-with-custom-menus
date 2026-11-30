@@ -8,7 +8,7 @@ from .text import entities, normalize
 
 UNITS = dict(zip("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(), range(20)))
 TENS = dict(zip("twenty thirty forty fifty sixty seventy eighty ninety".split(), range(20, 100, 10)))
-COUNT_WORDS = set(UNITS) | set(TENS) | {"a", "an", "couple", "dozen"}
+COUNT_WORDS = set(UNITS) | set(TENS) | {"a", "an", "another", "couple", "dozen"}
 AMOUNTS = [
     {"id": "extra", "name": "extra", "aliases": ["double", "more", "a bit more", "a lot", "a lot of", "lots of", "go heavy on the"]},
     {"id": "light", "name": "light", "aliases": ["a little", "a little bit", "a little bit of", "very little", "less", "easy on", "not many"]},
@@ -215,6 +215,8 @@ def repair_utterance(tokens, tags, menu):
 def quantity(text):
     """Parse a positive item count."""
     words = normalize(text).replace("-", " ").split()
+    if words[:1] == ["another"]:
+        words = words[1:] or ["one"]
     if words in (["a"], ["an"]):
         return 1
     if words in (["a", "couple"], ["a", "couple", "of"], ["couple"]):
@@ -310,7 +312,18 @@ def details(tokens, labeled, start, end, anchor, item):
             merged[-1] = span(tokens, "NUMBER", merged[-1]["start"], entry["end"])
         else:
             merged.append(entry)
-    return merged
+    topping_starts = {
+        entry["start"] for entry in merged if entry["field"] in {"TOPPING", "NOT_TOPPING"}
+    }
+    return [
+        entry for entry in merged
+        if not (
+            entry["field"] == "NUMBER"
+            and entry["start"] >= anchor["end"]
+            and entry["end"] in topping_starts
+            and normalize(entry["text"]) in {"a", "an"}
+        )
+    ]
 
 
 def context(tokens, start, end, modifiers):

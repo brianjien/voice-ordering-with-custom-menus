@@ -36,6 +36,41 @@ class OrderTests(unittest.TestCase):
         self.assertFalse(result["needs_clarification"], result["issues"])
         self.assertEqual([option["action"] for option in result["lines"][0]["customizations"]], ["remove", "remove"])
 
+    def test_topping_article_does_not_change_item_quantity(self):
+        cases = [
+            ("three large pizzas with a mushroom", "a", 3, "mushroom"),
+            ("a pizza with an onion", "an", 1, "onion"),
+        ]
+        for text, article, quantity, option in cases:
+            for labels in ({}, {article: "B-NUMBER"}):
+                with self.subTest(text=text, labels=labels):
+                    result = self.parse(text, labels)
+                    self.assertEqual(result["lines"][0]["quantity"], quantity)
+                    self.assertEqual(
+                        result["lines"][0]["customizations"],
+                        [{"option_id": option, "action": "add"}],
+                    )
+                    self.assertFalse(result["needs_clarification"], result["issues"])
+
+    def test_additional_item_quantities(self):
+        cases = [
+            ("another pizza", 1),
+            ("another one pizza", 1),
+            ("another two pizzas", 2),
+            ("another 2 pizzas", 2),
+        ]
+        for phrase, count in cases:
+            quantity_words = phrase.split()[:-1]
+            for labels in ({}, dict.fromkeys(quantity_words, "B-NUMBER")):
+                with self.subTest(phrase=phrase, labels=labels):
+                    result = self.parse(f"three large pizzas thanks! and also {phrase}", labels)
+                    self.assertEqual([line["quantity"] for line in result["lines"]], [3, count])
+                    self.assertFalse(result["needs_clarification"], result["issues"])
+
+        result = self.parse("one pizza and another two three pizzas")
+        self.assertIsNone(result["lines"][1]["quantity"])
+        self.assertEqual([issue["code"] for issue in result["issues"]], ["invalid_quantity"])
+
     def test_invalid_requests(self):
         cases = [
             ("one milkshake", {}, "unavailable_item"),

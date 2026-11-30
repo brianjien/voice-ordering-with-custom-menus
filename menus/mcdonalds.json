@@ -1,0 +1,110 @@
+{
+  "id": "mcdonalds-us-sample",
+  "items": [
+    {
+      "id": "big_mac",
+      "name": "Big Mac",
+      "aliases": [
+        "big mac burger"
+      ],
+      "customizations": [
+        {
+          "id": "pickle",
+          "name": "pickles",
+          "actions": [
+            "remove"
+          ]
+        },
+        {
+          "id": "onion",
+          "name": "onions",
+          "actions": [
+            "remove"
+          ]
+        },
+        {
+          "id": "lettuce",
+          "name": "lettuce",
+          "actions": [
+            "remove"
+          ]
+        },
+        {
+          "id": "cheese",
+          "name": "American cheese",
+          "aliases": [
+            "cheese"
+          ],
+          "actions": [
+            "remove"
+          ]
+        },
+        {
+          "id": "big_mac_sauce",
+          "name": "Mac sauce",
+          "aliases": [
+            "special sauce"
+          ],
+          "actions": [
+            "remove"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quarter_pounder_with_cheese",
+      "name": "Quarter Pounder with Cheese",
+      "aliases": [
+        "quarter pounder",
+        "quarter pounder cheeseburger"
+      ],
+      "customizations": [
+        {
+          "id": "cheese",
+          "name": "cheese",
+          "actions": [
+            "remove"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chicken_mcnuggets_10",
+      "name": "10 Piece Chicken McNuggets",
+      "aliases": [
+        "ten piece chicken mcnuggets",
+        "10 piece mcnuggets",
+        "ten piece mcnuggets"
+      ]
+    },
+    {
+      "id": "fries",
+      "name": "French Fries",
+      "aliases": [
+        "fries",
+        "fry",
+        "world famous fries"
+      ],
+      "sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default_size": "medium"
+    },
+    {
+      "id": "coca_cola",
+      "name": "Coca-Cola",
+      "aliases": [
+        "coca cola",
+        "coke"
+      ],
+      "sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default_size": "medium"
+    }
+  ]
+}

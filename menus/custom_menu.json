@@ -1,0 +1,26 @@
+{
+  "id": "noodle-shop",
+  "items": [
+    {
+      "id": "beef_noodle_soup",
+      "name": "beef noodle soup",
+      "aliases": [
+        "beef noodles"
+      ],
+      "sizes": [
+        "regular",
+        "large"
+      ],
+      "default_size": "regular",
+      "customizations": [
+        {
+          "id": "cilantro",
+          "name": "cilantro",
+          "actions": [
+            "remove"
+          ]
+        }
+      ]
+    }
+  ]
+}

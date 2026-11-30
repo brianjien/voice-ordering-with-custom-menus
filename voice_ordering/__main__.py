@@ -15,13 +15,22 @@ def positive_int(value):
     return number
 
 
+def load_tagger(backend, path):
+    """Load either word tagger for the shared order pipeline."""
+    if backend == "bert":
+        from .bert import BERTTagger
+        return BERTTagger(path or "artifacts/bert/model")
+    from .crf import load_model
+    return load_model(path or "artifacts/crf/model.crfsuite")
+
+
 def main():
-    """Run CRF project commands."""
-    parser = argparse.ArgumentParser(description="CRF food order model")
+    """Run the voice ordering project commands."""
+    parser = argparse.ArgumentParser(description="CRF and BERT food order models")
     commands = parser.add_subparsers(dest="command", required=True)
     download = commands.add_parser("download", help="Download pinned FoodOrdering and PIZZA data")
     download.add_argument("--output", default="data/raw")
-    prep = commands.add_parser("prepare", help="Prepare CRF training and validation data")
+    prep = commands.add_parser("prepare", help="Prepare shared training and validation data")
     prep.add_argument("--raw", default="data/raw")
     prep.add_argument("--output", default="data/processed")
     prep.add_argument("--pizza-limit", type=positive_int, default=10000)
@@ -34,11 +43,24 @@ def main():
     training.add_argument("--c1", type=float, default=0.1)
     training.add_argument("--c2", type=float, default=0.1)
     training.add_argument("--rare-weight", type=positive_int, default=4)
+    bert_training = commands.add_parser("train-bert", help="Fine-tune BERT on the shared BIO labels")
+    bert_training.add_argument("--train", default="data/processed/train.jsonl")
+    bert_training.add_argument("--dev", default="data/processed/validation.jsonl")
+    bert_training.add_argument("--output", default="artifacts/bert")
+    bert_training.add_argument("--pretrained", default="google-bert/bert-base-uncased")
+    bert_training.add_argument("--epochs", type=positive_int, default=3)
+    bert_training.add_argument("--batch-size", type=positive_int, default=16)
+    bert_training.add_argument("--learning-rate", type=float, default=2e-5)
+    bert_training.add_argument("--seed", type=int, default=42)
+    device = bert_training.add_mutually_exclusive_group()
+    device.add_argument("--fp16", action="store_true", help="Use mixed precision on a supported GPU")
+    device.add_argument("--cpu", action="store_true", help="Force CPU training")
     prediction = commands.add_parser("predict", help="Extract fields from a transcript")
     prediction.add_argument("--model", default="artifacts/crf/model.crfsuite")
     prediction.add_argument("--text", required=True)
     order = commands.add_parser("order", help="Group a transcript into validated menu orders")
-    order.add_argument("--model", default="artifacts/crf/model.crfsuite")
+    order.add_argument("--backend", choices=["crf", "bert"], default="crf")
+    order.add_argument("--model", help="Path to model weights or a BERT checkpoint directory")
     order.add_argument("--menu", required=True)
     order.add_argument("--text", required=True)
     order_eval = commands.add_parser("evaluate-orders", help="Score complete text orders")
@@ -47,8 +69,9 @@ def main():
     order_eval.add_argument("--gold", default="data/order_dev.jsonl")
     order_eval.add_argument("--predictions")
     order_eval.add_argument("--output", default="artifacts/crf/order_metrics.json")
-    batch = commands.add_parser("batch-predict", help="Write CRF word predictions for a dataset")
-    batch.add_argument("--model", default="artifacts/crf/model.crfsuite")
+    batch = commands.add_parser("batch-predict", help="Write word predictions for a dataset")
+    batch.add_argument("--backend", choices=["crf", "bert"], default="crf")
+    batch.add_argument("--model", help="Path to model weights or a BERT checkpoint directory")
     batch.add_argument("--input", default="data/processed/validation.jsonl")
     batch.add_argument("--output", required=True)
     evaluation = commands.add_parser("evaluate", help="Evaluate the CRF on the validation dataset")
@@ -71,17 +94,24 @@ def main():
         report = train(read_jsonl(args.train), read_jsonl(args.dev), args.output, args.max_iterations, args.c1, args.c2, args.rare_weight)
         print(json.dumps({key: value for key, value in report.items() if key != "per_field"}, indent=2))
         print(f"Full report: {args.output}/metrics.json")
+    elif args.command == "train-bert":
+        from .bert import train
+        report = train(
+            args.train, args.dev, args.output, args.pretrained, args.epochs,
+            args.batch_size, args.learning_rate, args.seed, fp16=args.fp16, cpu=args.cpu,
+        )
+        print(json.dumps({key: value for key, value in report.items() if key != "per_field"}, indent=2))
+        print(f"Full report: {args.output}/metrics.json")
     elif args.command == "predict":
         from .crf import load_model, predict
         print(json.dumps(predict(load_model(args.model), args.text), indent=2, ensure_ascii=False))
     elif args.command == "order":
         from .menu import Menu
-        from .crf import load_model
         from .orders import structure_order
         from .text import tokenize
         menu = Menu.load(args.menu)
         tokens = tokenize(args.text)
-        result = structure_order(tokens, load_model(args.model).tag(tokens), menu)
+        result = structure_order(tokens, load_tagger(args.backend, args.model).tag(tokens), menu)
         print(json.dumps(result, indent=2, ensure_ascii=False))
     elif args.command == "evaluate-orders":
         from .menu import Menu
@@ -97,10 +127,15 @@ def main():
         output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({key: value for key, value in report.items() if key != "results"}, indent=2))
     elif args.command == "batch-predict":
-        from .crf import load_model
-        tagger = load_model(args.model)
+        from .text import tokenize
+        tagger = load_tagger(args.backend, args.model)
         rows = read_jsonl(args.input)
-        write_jsonl(args.output, [{"id": row["id"], "tokens": row["tokens"], "predicted": tagger.tag(row["tokens"])} for row in rows])
+        tokens = [row["tokens"] if "tokens" in row else tokenize(row["text"]) for row in rows]
+        predictions = tagger.tag_batch(tokens) if args.backend == "bert" else [tagger.tag(row) for row in tokens]
+        write_jsonl(args.output, [
+            {"id": row["id"], "tokens": words, "predicted": labels}
+            for row, words, labels in zip(rows, tokens, predictions, strict=True)
+        ])
         print(f"Wrote {len(rows)} predictions to {args.output}")
     elif args.command == "evaluate":
         from .evaluation import evaluate_records
