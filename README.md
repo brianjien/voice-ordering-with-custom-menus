@@ -1,4 +1,4 @@
-# Voice Ordering with Configurable Menus
+# Voice Ordering — CRF and BERT
 
 ## Setup
 
@@ -40,7 +40,7 @@ python -m voice_ordering order --menu menus/demo.json --text "can i have a 1 bur
 python -m voice_ordering order --menu menus/demo.json --text "one burger start over two large pizzas"
 ```
 
-See [Custom Menus](#custom-menus) for a BERT example using a different menu.
+Use `--menu path/to/menu.json` to test another menu in the same format.
 
 Evaluate the model on the validation dataset:
 
