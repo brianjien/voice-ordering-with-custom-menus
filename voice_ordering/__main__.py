@@ -59,10 +59,12 @@ def main():
     prediction.add_argument("--model", default="artifacts/crf/model.crfsuite")
     prediction.add_argument("--text", required=True)
     order = commands.add_parser("order", help="Group a transcript into validated menu orders")
+    source = order.add_mutually_exclusive_group(required=True)
+    source.add_argument("--text")
+    source.add_argument("--audio", type=Path) 
     order.add_argument("--backend", choices=["crf", "bert"], default="crf")
     order.add_argument("--model", help="Path to model weights or a BERT checkpoint directory")
     order.add_argument("--menu", required=True)
-    order.add_argument("--text", required=True)
     order_eval = commands.add_parser("evaluate-orders", help="Score complete text orders")
     order_eval.add_argument("--model", default="artifacts/crf/model.crfsuite")
     order_eval.add_argument("--menu", required=True)
@@ -110,7 +112,18 @@ def main():
         from .orders import structure_order
         from .text import tokenize
         menu = Menu.load(args.menu)
-        tokens = tokenize(args.text)
+        text = args.text
+        if args.audio is not None:
+            from .asr_whisper import transcribe_audio
+
+            if not args.audio.is_file():
+                parser.error(f"Audio file not found: {args.audio}")
+
+            text = transcribe_audio(args.audio)
+            if not text:
+                parser.error("Whisper returned an empty transcript.")
+
+        tokens = tokenize(text)
         result = structure_order(tokens, load_tagger(args.backend, args.model).tag(tokens), menu)
         print(json.dumps(result, indent=2, ensure_ascii=False))
     elif args.command == "evaluate-orders":

@@ -6,3 +6,4 @@ data/processed/
 artifacts/
 .pytest_cache/
 /notebooks/voice-ordering-source.zip
+audio
