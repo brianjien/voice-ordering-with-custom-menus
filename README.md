@@ -1,8 +1,8 @@
-# Voice Ordering — CRF and BERT
+# Voice Ordering — Whisper, CRF and BERT
 
 ## Setup
 
-Use Python 3.10 or newer. Run these commands from the project directory:
+Use Python 3.10 or newer. Run from the project directory:
 
 ```bash
 python3 -m venv .venv
@@ -16,116 +16,55 @@ python -m voice_ordering verify-data
 
 ## Train
 
+Train CRF or fine-tune BERT:
+
 ```bash
 python -m voice_ordering train
-```
-
-Training saves the model and validation metrics in `artifacts/crf/`.
-Keep `model.crfsuite` and `model.features.json` together.
-
-## Test
-
-```bash
-source .venv/bin/activate
-python -m unittest discover -s tests -v
-```
-
-Try an order:
-
-```bash
-python -m voice_ordering order --menu menus/demo.json --text "two large pizzas with extra cheese and no onions"
-python -m voice_ordering order --menu menus/demo.json --text "one cheeseburger without onions and two large fries"
-python -m voice_ordering order --menu menus/demo.json --text "two turkey sandwiches with extra cheese and no mayo"
-python -m voice_ordering order --menu menus/demo.json --text "can i have a 1 burger uh no make it 2 bugers and a large fry"
-python -m voice_ordering order --menu menus/demo.json --text "one burger start over two large pizzas"
-```
-
-Use `--menu path/to/menu.json` to test another menu in the same format.
-
-Evaluate the model on the validation dataset:
-
-```bash
-python -m voice_ordering evaluate
-```
-
-Validation combines held-out synthetic examples and human PIZZA development examples in `data/processed/validation.jsonl`.
-The model target is at least 80% exact label-sequence accuracy: every token label in an example must be correct.
-Results are saved to `artifacts/crf/metrics.json` and predictions to `artifacts/crf/validation_predictions.jsonl`.
-
-## Fine-tune BERT
-
-Run the same `download`, `prepare`, and `verify-data` commands from Setup,
-then install the BERT dependencies and train:
-
-```bash
-python -m pip install -r requirements-bert.txt
 python -m voice_ordering train-bert
 ```
 
-The checkpoint starts from `google-bert/bert-base-uncased`. Training uses the
-same `train.jsonl`, `validation.jsonl`, and BIO labels as CRF. Each word is
-scored once, even if BERT splits it into several subwords. The validation
-entity micro-F1 selects the saved checkpoint. On a CUDA GPU, add `--fp16`
-for mixed precision. If a GPU runs out of memory, lower `--batch-size`.
+CRF saves to `artifacts/crf/`; keep `model.crfsuite` and `model.features.json` together.
+BERT saves its checkpoint and tokenizer to `artifacts/bert/model/`.
+BERT training downloads its pretrained checkpoint on the first run. Use `--fp16` with a configured CUDA GPU or `--cpu` to force CPU training.
+Whisper uses pretrained `base.en` weights and needs no project-specific training.
 
+## Test
 
-
-Training saves the checkpoint and tokenizer under `artifacts/bert/model/`.
-The same output directory also contains `metrics.json`,
-`validation_predictions.jsonl`, and `metadata.json`.
+Run automated checks without downloading model weights:
 
 ```bash
-python -m voice_ordering order --backend bert --menu menus/demo.json \
-  --text "one cheeseburger without onions and two large fries"
-
-python -m voice_ordering batch-predict --backend bert --input data/order_dev.jsonl \
-  --output artifacts/bert/order_dev_predictions.jsonl
-python -m voice_ordering evaluate-orders --menu menus/demo.json \
-  --predictions artifacts/bert/order_dev_predictions.jsonl \
-  --output artifacts/bert/order_dev_metrics.json
+python -m unittest discover -s tests -v
 ```
 
-## Custom Menus
-
-Use `--menu` to choose a restaurant menu for the same trained model. The
-[McDonald's sample menu](menus/mcdonalds.json) includes five items, aliases,
-and example sizes and customizations for local testing. 
-
-From the project root, use the trained BERT checkpoint to try this order.
+Evaluate either model on the same combined validation dataset:
 
 ```bash
-.venv/bin/python -m voice_ordering order --backend bert \
-  --menu menus/mcdonalds.json \
-  --text "one Big Mac without pickles and two large french fries"
+python -m voice_ordering evaluate
+python -m voice_ordering evaluate \
+  --predictions artifacts/bert/validation_predictions.jsonl \
+  --output artifacts/bert/metrics.json
 ```
 
-The result contains one Big Mac without pickles and two large fries.
-`needs_clarification` is `false` and `issues` is empty.
+The second command uses the predictions saved by BERT training.
+Validation combines held-out synthetic examples and human PIZZA development examples.
+The model-stage target is at least 80% exact label-sequence accuracy: every token label in an example must be correct.
 
-Result:
+Try text orders:
+
 ```bash
-{
-  "menu_id": "mcdonalds-us-sample",
-  "lines": [
-    {
-      "menu_item_id": "big_mac",
-      "quantity": 1,
-      "size": null,
-      "customizations": [
-        {
-          "option_id": "pickle",
-          "action": "remove"
-        }
-      ]
-    },
-    {
-      "menu_item_id": "fries",
-      "quantity": 2,
-      "size": "large",
-      "customizations": []
-    }
-  ],
-  "needs_clarification": false,
-  "issues": []
-}
+python -m voice_ordering order --menu menus/demo.json --text "two large pizzas with extra cheese and no onions"
+python -m voice_ordering order --menu menus/demo.json --text "can i have a 1 burger uh no make it 2 bugers and a large fry"
 ```
+
+Transcribe a recording or parse it with either model:
+
+```bash
+python -m voice_ordering transcribe --audio recordings/order.wav
+python -m voice_ordering order --audio recordings/order.wav --menu menus/demo.json
+python -m voice_ordering order --audio recordings/order.wav --menu menus/demo.json --backend bert
+```
+
+Whisper downloads and caches its model in `artifacts/whisper/` on the first audio run.
+It runs on CPU by default. Use `--offline` after downloading, `--whisper-model small.en` for a larger model, or `--device cuda` with a configured CUDA GPU.
+Audio results include the transcript and structured order; silence requires clarification.
+Use `--menu menus/mcdonalds.json` or another menu JSON file to test a different restaurant.

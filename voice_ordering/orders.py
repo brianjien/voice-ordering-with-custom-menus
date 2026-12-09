@@ -48,6 +48,20 @@ def clean_speech(tokens, tags):
     return [word for word, _ in cleaned], [tag for _, tag in cleaned]
 
 
+def repair_end(words, start, phrase):
+    """Match a correction across transcript punctuation."""
+    if words[start] != phrase[0]:
+        return None
+    position = start
+    for word in phrase:
+        while position < len(words) and words[position] in {",", ".", ";", ":", "-", "—"}:
+            position += 1
+        if position == len(words) or words[position] != word:
+            return None
+        position += 1
+    return position
+
+
 def revise_details(tokens, tags, anchor, fragment, fragment_tags, first, replaced):
     """Replace fields on one menu item."""
     item = anchor["options"][0]
@@ -107,16 +121,22 @@ def repair_utterance(tokens, tags, menu):
     start = index = 0
     events = []
     while index < len(tokens):
-        match = next(((phrase, action) for phrase, action in choices if words[index:index + len(phrase)] == phrase), None)
+        match = next(((end, action) for phrase, action in choices if (end := repair_end(words, index, phrase)) is not None), None)
         if match is None and index and words[index] == "no" and words[index - 1] not in {"and", "or", "with", "without"} and Menu.matches(tokens[:index], starts):
             following = words[index + 1:index + 2]
             if following and (following[0] in COUNT_WORDS | {"with", "without"} or following[0].isdigit() or any(entry["start"] == 0 for entry in Menu.matches(tokens[index + 1:], revisions))):
-                match = (["no"], "change")
+                match = (index + 1, "change")
         if words[index] == "remove" and any(entry["start"] <= 1 for entry in Menu.matches(tokens[index + 1:], menu.items)):
-            match = (["remove"], "cancel")
+            match = (index + 1, "cancel")
         if match:
-            events.append((tokens[start:index], tags[start:index], match[1]))
-            index += len(match[0])
+            cut = index
+            if words[index] == "no" and match[1] == "change":
+                while cut > start and words[cut - 1] in {",", "-", "—"}:
+                    cut -= 1
+                if cut > start and words[cut - 1] in {"a", "an"}:
+                    cut -= 1
+            events.append((tokens[start:cut], tags[start:cut], match[1]))
+            index = match[0]
             start = index
         else:
             index += 1

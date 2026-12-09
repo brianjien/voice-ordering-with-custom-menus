@@ -36,40 +36,21 @@ class OrderTests(unittest.TestCase):
         self.assertFalse(result["needs_clarification"], result["issues"])
         self.assertEqual([option["action"] for option in result["lines"][0]["customizations"]], ["remove", "remove"])
 
-    def test_topping_article_does_not_change_item_quantity(self):
+    def test_quantities(self):
         cases = [
-            ("three large pizzas with a mushroom", "a", 3, "mushroom"),
-            ("a pizza with an onion", "an", 1, "onion"),
+            ("three large pizzas with a mushroom", ["a"], [3], "mushroom"),
+            ("a pizza with an onion", ["an"], [1], "onion"),
+            *[(f"three large pizzas thanks! and also {phrase}", phrase.split()[:-1], [3, count], None)
+              for phrase, count in [("another pizza", 1), ("another one pizza", 1), ("another two pizzas", 2), ("another 2 pizzas", 2)]],
         ]
-        for text, article, quantity, option in cases:
-            for labels in ({}, {article: "B-NUMBER"}):
+        for text, words, counts, option in cases:
+            for labels in ({}, dict.fromkeys(words, "B-NUMBER")):
                 with self.subTest(text=text, labels=labels):
                     result = self.parse(text, labels)
-                    self.assertEqual(result["lines"][0]["quantity"], quantity)
-                    self.assertEqual(
-                        result["lines"][0]["customizations"],
-                        [{"option_id": option, "action": "add"}],
-                    )
                     self.assertFalse(result["needs_clarification"], result["issues"])
-
-    def test_additional_item_quantities(self):
-        cases = [
-            ("another pizza", 1),
-            ("another one pizza", 1),
-            ("another two pizzas", 2),
-            ("another 2 pizzas", 2),
-        ]
-        for phrase, count in cases:
-            quantity_words = phrase.split()[:-1]
-            for labels in ({}, dict.fromkeys(quantity_words, "B-NUMBER")):
-                with self.subTest(phrase=phrase, labels=labels):
-                    result = self.parse(f"three large pizzas thanks! and also {phrase}", labels)
-                    self.assertEqual([line["quantity"] for line in result["lines"]], [3, count])
-                    self.assertFalse(result["needs_clarification"], result["issues"])
-
-        result = self.parse("one pizza and another two three pizzas")
-        self.assertIsNone(result["lines"][1]["quantity"])
-        self.assertEqual([issue["code"] for issue in result["issues"]], ["invalid_quantity"])
+                    self.assertEqual([line["quantity"] for line in result["lines"]], counts)
+                    if option:
+                        self.assertEqual(result["lines"][0]["customizations"], [{"option_id": option, "action": "add"}])
 
     def test_invalid_requests(self):
         cases = [
@@ -111,6 +92,7 @@ class OrderTests(unittest.TestCase):
             ("burger with onions and ketchup actually pickles", {}, "ambiguous_correction"),
             ("burger and no fries", {}, "incomplete_customization"),
             ("five burgers and a coke cancel two burgers", {}, "ambiguous_correction"),
+            ("one pizza and another two three pizzas", {}, "invalid_quantity"),
         ]
         for text, labels, code in cases:
             with self.subTest(text=text):
@@ -120,12 +102,11 @@ class OrderTests(unittest.TestCase):
 
     def test_custom_menus(self):
         menu = Menu({"id": "new", "items": [{"id": "comet", "name": "comet melt", "aliases": ["comet"], "sizes": ["small", "large"], "default_size": "small", "customizations": [{"id": "sauce", "name": "moon sauce"}]}]})
-        result = self.parse("two large comet melts without moon sauce", menu=menu)
-        self.assertFalse(result["needs_clarification"], result["issues"])
-        self.assertEqual(result["lines"][0], {"menu_item_id": "comet", "quantity": 2, "size": "large", "customizations": [{"option_id": "sauce", "action": "remove"}]})
-        result = self.parse("uh one small comet melt no make it two large comet melts without moon sauce", menu=menu)
-        self.assertFalse(result["needs_clarification"], result["issues"])
-        self.assertEqual(result["lines"][0], {"menu_item_id": "comet", "quantity": 2, "size": "large", "customizations": [{"option_id": "sauce", "action": "remove"}]})
+        for text in ("two large comet melts without moon sauce", "uh one small comet melt no make it two large comet melts without moon sauce"):
+            with self.subTest(text=text):
+                result = self.parse(text, menu=menu)
+                self.assertFalse(result["needs_clarification"], result["issues"])
+                self.assertEqual(result["lines"][0], {"menu_item_id": "comet", "quantity": 2, "size": "large", "customizations": [{"option_id": "sauce", "action": "remove"}]})
         ambiguous = Menu({"id": "other", "items": [{"id": "a", "name": "red burger", "aliases": ["burger"]}, {"id": "b", "name": "blue burger", "aliases": ["burger"]}]})
         result = self.parse("one burger", menu=ambiguous)
         self.assertIsNone(result["lines"][0]["menu_item_id"])

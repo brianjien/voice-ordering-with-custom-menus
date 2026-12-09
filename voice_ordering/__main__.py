@@ -24,9 +24,17 @@ def load_tagger(backend, path):
     return load_model(path or "artifacts/crf/model.crfsuite")
 
 
+def audio_options(parser):
+    """Add Whisper inference options."""
+    parser.add_argument("--whisper-model", default="base.en", help="Whisper model name or local model directory")
+    parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    parser.add_argument("--whisper-cache", default="artifacts/whisper")
+    parser.add_argument("--offline", action="store_true", help="Use an already downloaded Whisper model")
+
+
 def main():
     """Run the voice ordering project commands."""
-    parser = argparse.ArgumentParser(description="CRF and BERT food order models")
+    parser = argparse.ArgumentParser(description="Whisper, CRF, and BERT food ordering")
     commands = parser.add_subparsers(dest="command", required=True)
     download = commands.add_parser("download", help="Download pinned FoodOrdering and PIZZA data")
     download.add_argument("--output", default="data/raw")
@@ -62,7 +70,13 @@ def main():
     order.add_argument("--backend", choices=["crf", "bert"], default="crf")
     order.add_argument("--model", help="Path to model weights or a BERT checkpoint directory")
     order.add_argument("--menu", required=True)
-    order.add_argument("--text", required=True)
+    source = order.add_mutually_exclusive_group(required=True)
+    source.add_argument("--text")
+    source.add_argument("--audio", help="Path to an audio recording")
+    audio_options(order)
+    speech = commands.add_parser("transcribe", help="Transcribe an English recording with Whisper")
+    speech.add_argument("--audio", required=True)
+    audio_options(speech)
     order_eval = commands.add_parser("evaluate-orders", help="Score complete text orders")
     order_eval.add_argument("--model", default="artifacts/crf/model.crfsuite")
     order_eval.add_argument("--menu", required=True)
@@ -105,13 +119,26 @@ def main():
     elif args.command == "predict":
         from .crf import load_model, predict
         print(json.dumps(predict(load_model(args.model), args.text), indent=2, ensure_ascii=False))
-    elif args.command == "order":
+    elif args.command in {"order", "transcribe"}:
         from .menu import Menu
         from .orders import structure_order
         from .text import tokenize
-        menu = Menu.load(args.menu)
-        tokens = tokenize(args.text)
-        result = structure_order(tokens, load_tagger(args.backend, args.model).tag(tokens), menu)
+        from .speech import WhisperTranscriber, parse_audio
+        try:
+            if args.command == "transcribe":
+                transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline)
+                result = transcriber.transcribe(args.audio)
+            else:
+                menu = Menu.load(args.menu)
+                tagger = load_tagger(args.backend, args.model)
+                if args.audio:
+                    transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline)
+                    result = parse_audio(args.audio, transcriber, tagger, menu)
+                else:
+                    tokens = tokenize(args.text)
+                    result = structure_order(tokens, tagger.tag(tokens), menu)
+        except (OSError, ValueError, RuntimeError, ImportError) as exc:
+            parser.exit(1, f"Error: {exc}\n")
         print(json.dumps(result, indent=2, ensure_ascii=False))
     elif args.command == "evaluate-orders":
         from .menu import Menu

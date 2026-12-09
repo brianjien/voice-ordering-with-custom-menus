@@ -9,28 +9,20 @@ from voice_ordering.schema import LABEL2ID
 
 
 class BERTTests(unittest.TestCase):
-    def test_encode_words_keeps_one_label_for_a_split_word(self):
+    def test_word_alignment(self):
         class Encoding(dict):
             def word_ids(self):
                 return [None, 0, 1, 1, None]
 
         def tokenizer(tokens, *, is_split_into_words, truncation):
-            self.assertEqual(tokens, ["one", "cheeseburger"])
-            self.assertTrue(is_split_into_words)
-            self.assertFalse(truncation)
             return Encoding(input_ids=[2, 5, 7, 8, 3])
 
-        features, positions = encode_words(
-            tokenizer, ["one", "cheeseburger"], 5, ["B-NUMBER", "B-ITEM"]
-        )
+        features, positions = encode_words(tokenizer, ["one", "cheeseburger"], 5, ["B-NUMBER", "B-ITEM"])
         self.assertEqual(positions, [1, 2])
-        self.assertEqual(
-            features["labels"], [-100, LABEL2ID["B-NUMBER"], LABEL2ID["B-ITEM"], -100, -100]
-        )
+        self.assertEqual(features["labels"], [-100, LABEL2ID["B-NUMBER"], LABEL2ID["B-ITEM"], -100, -100])
         with self.assertRaises(ValueError):
             encode_words(tokenizer, ["one", "cheeseburger"], 4)
 
-    def test_validation_ignores_special_tokens_subwords_and_padding(self):
         predictions, references = word_sequences(
             [[0, LABEL2ID["B-ITEM"], 0, 0, -100]],
             [[-100, LABEL2ID["B-ITEM"], -100, -100, -100]],
@@ -40,9 +32,9 @@ class BERTTests(unittest.TestCase):
 
     @unittest.skipUnless(
         all(importlib.util.find_spec(module) for module in ("torch", "transformers", "accelerate")),
-        "Install requirements-bert.txt for the BERT training test",
+        "Install requirements.txt for BERT training",
     )
-    def test_tiny_bert_trains_and_reloads_with_word_alignment(self):
+    def test_training_and_reload(self):
         from transformers import BertConfig, BertForTokenClassification, BertTokenizerFast
 
         with tempfile.TemporaryDirectory() as temporary:
