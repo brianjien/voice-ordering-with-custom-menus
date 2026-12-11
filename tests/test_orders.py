@@ -35,6 +35,36 @@ class OrderTests(unittest.TestCase):
         result = self.parse("one pizza without onions or peppers and one burger")
         self.assertFalse(result["needs_clarification"], result["issues"])
         self.assertEqual([option["action"] for option in result["lines"][0]["customizations"]], ["remove", "remove"])
+        for text in ("May I please have one burger", "Hi sir, we will have one burger", "Let me read it. One burger"):
+            with self.subTest(text=text):
+                self.assertFalse(self.parse(text)["needs_clarification"])
+        result = self.parse("one burger I don't want onions and a large fry")
+        self.assertFalse(result["needs_clarification"], result["issues"])
+        self.assertEqual(result["lines"][0]["customizations"], [{"option_id": "onion", "action": "remove"}])
+        result = self.parse("one burger I don't want extra cheese")
+        self.assertFalse(result["needs_clarification"], result["issues"])
+        self.assertEqual(result["lines"][0]["customizations"], [{"option_id": "cheese", "action": "add", "amount": "regular"}])
+
+    def test_spoken_menu_names(self):
+        names = [("mac", "Smoked Mac & Cheese"), ("lox", "Lox Bagel"), ("pepper", "Jalapeño Burger"),
+                 ("mild", "Thai Green Curry (Mild)"), ("spicy", "Thai Green Curry (Spicy)"),
+                 ("cake", "Chocolate Lava Cake"), ("plain", "Cheese Pizza"), ("three", "Three Cheese Pizza"),
+                 ("small", "Cheeseburger (Small)"), ("large", "Cheeseburger (Large)")]
+        menu = Menu({"id": "spoken", "items": [{"id": key, "name": name} for key, name in names]})
+        for text, expected in [("smoked mac and cheese", "mac"), ("lox, bagel", "lox"), ("jalapeno burger", "pepper"),
+                               ("mild green curry", "mild"), ("lava cake", "cake"), ("cheese-pizza", "plain"),
+                               ("small cheeseburger", "small")]:
+            with self.subTest(text=text):
+                result = self.parse("one " + text, menu=menu)
+                self.assertFalse(result["needs_clarification"], result["issues"])
+                self.assertEqual([line["menu_item_id"] for line in result["lines"]], [expected])
+        for text in ("green curry", "cheeseburger"):
+            self.assertIn("ambiguous_item", {issue["code"] for issue in self.parse(text, menu=menu)["issues"]})
+        split = Menu({"id": "split", "items": [{"id": word, "name": word} for word in ("pizza", "salad", "pizza salad")]})
+        self.assertEqual([line["menu_item_id"] for line in self.parse("pizza, salad", menu=split)["lines"]], ["pizza", "salad"])
+        self.assertEqual([line["menu_item_id"] for line in self.parse("pizza salad", menu=split)["lines"]], ["pizza salad"])
+        diet = Menu({"id": "diet", "items": [{"id": "vegan", "name": "Vegan Cheese Pizza"}]})
+        self.assertTrue(self.parse("cheese pizza", menu=diet)["needs_clarification"])
 
     def test_quantities(self):
         cases = [
@@ -93,6 +123,14 @@ class OrderTests(unittest.TestCase):
             ("burger and no fries", {}, "incomplete_customization"),
             ("five burgers and a coke cancel two burgers", {}, "ambiguous_correction"),
             ("one pizza and another two three pizzas", {}, "invalid_quantity"),
+            ("I don't want a burger with onions", {}, "negated_item_request"),
+            ("I do not want a burger", {}, "negated_item_request"),
+            ("one pizza and I don't want a burger with onions", {}, "negated_item_request"),
+            ("one burger I don't want two fries", {}, "negated_item_request"),
+            ("I will not order a burger with onions", {}, "negated_item_request"),
+            ("I won't have a burger", {}, "negated_item_request"),
+            ("one burger. I would like a burger", {}, "ambiguous_repeated_item"),
+            ("one burger, one burger", {}, "ambiguous_repeated_item"),
         ]
         for text, labels, code in cases:
             with self.subTest(text=text):

@@ -14,9 +14,10 @@ AMOUNTS = [
     {"id": "light", "name": "light", "aliases": ["a little", "a little bit", "a little bit of", "very little", "less", "easy on", "not many"]},
     {"id": "regular", "name": "regular", "aliases": ["normal"]},
 ]
-NEGATIVE = {"no", "not", "without", "hold", "avoid", "skip", "remove", "except"}
+NEGATIVE = {"no", "not", "without", "hold", "avoid", "skip", "remove", "except", "don't", "dont"}
 POSITIVE = {"with", "add", "include", "plus", "but"}
 FILLER = set("i i'd i'll would like want need please can could you get give me have order ordering for my the a an and or also then with without no not hold avoid skip remove except add include plus but of on top it make that comes come along as well x times quantity any thanks thank to try prefer wanted put in place do don't dont sure absolutely definitely okay ok yeah yep so wait right".split())
+FILLER.update("may will we we're we'll gonna sir hi hello alright howdy there those".split())
 DIMENSIONS = {"SIZE": "sizes", "STYLE": "styles", "CONTAINER": "containers", "VOLUME": "volumes", "TOPPING": "customizations"}
 REPAIRS = {
     "reset": ("start over", "start again", "restart the order", "redo the order", "forget everything", "cancel everything", "cancel the order"),
@@ -112,6 +113,11 @@ def revise_details(tokens, tags, anchor, fragment, fragment_tags, first, replace
 def repair_utterance(tokens, tags, menu):
     """Apply clear revisions within one utterance."""
     tokens, tags = clean_speech(tokens, tags)
+    for phrase in ("let me read it", "let me read this", "let me see"):
+        stop = repair_end([normalize(word) for word in tokens], 0, phrase.split()) if tokens else None
+        if stop is not None and Menu.matches(tokens[stop:], menu.items):
+            tokens, tags = tokens[stop:], tags[stop:]
+            break
     words = [normalize(word) for word in tokens]
     options = [option for item in menu.items for key in DIMENSIONS.values() for option in item[key]]
     revisions = [option for item in menu.items for key in ("sizes", "styles", "containers", "volumes") for option in item[key]]
@@ -359,7 +365,7 @@ def context(tokens, start, end, modifiers):
             modifier = by_start[index]
             matches = Menu.resolve(modifier["text"], AMOUNTS)
             amount = matches[0]["id"] if len(matches) == 1 else modifier["text"]
-            immediate = negation_at is not None and all(normalize(word) in {"the", "any"} for word in tokens[negation_at + 1:index])
+            immediate = negation_at is not None and all(normalize(word) in {"the", "any", "want", "need"} for word in tokens[negation_at + 1:index])
             negated_amount = modifier["field"] == "NOT_MODIFIER" or bool(negative and immediate)
             negative = False
             index = modifier["end"]
@@ -407,6 +413,11 @@ def structure_order(tokens, tags, menu):
         requested = " ".join(tokens[anchor["start"]:anchor["end"]])
         item = candidates[0] if len(candidates) == 1 else {}
         line = {"menu_item_id": item.get("id"), "quantity": 1, "size": item.get("default_size"), "customizations": []}
+        prefix = [normalize(word) for word in tokens[items[number - 2]["end"] if number > 1 else 0:anchor["start"]]]
+        conjunction = max((i for i, word in enumerate(prefix) if word in {"and", "also", "plus", "then"}), default=-1)
+        prefix = " ".join(prefix[conjunction + 1:])
+        if re.search(r"\b(?:don't|dont|won't|wont|wouldn't|wouldnt|not|never) (?:want|need|order|include|add|have)\b", prefix):
+            issue("negated_item_request", number)
         if not item:
             line["requested_item"] = requested
             issue("ambiguous_item" if candidates else "unknown_item", number, text=requested, candidates=[option["id"] for option in candidates] or menu.suggestions(requested))
@@ -513,5 +524,11 @@ def structure_order(tokens, tags, menu):
         unknown = [tokens[index] for index in range(start, end) if index not in handled and normalize(tokens[index]) not in FILLER and any(character.isalnum() for character in tokens[index])]
         if unknown:
             issue("unrecognized_text", number, text=" ".join(unknown))
+        variant = {key: value for key, value in line.items() if key != "quantity"}
+        if item and any({key: value for key, value in previous.items() if key != "quantity"} == variant for previous in lines):
+            previous = items[number - 2]
+            between = {normalize(word) for word in tokens[previous["end"]:anchor["start"]]}
+            if not between & {"and", "also", "plus", "another", "add", "additional", "then"}:
+                issue("ambiguous_repeated_item", number)
         lines.append(line)
     return {"menu_id": menu.id, "lines": lines, "needs_clarification": bool(issues), "issues": issues}

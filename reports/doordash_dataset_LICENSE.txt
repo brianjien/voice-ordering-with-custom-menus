@@ -1,0 +1,115 @@
+DoorDash-Audio-Benchmarks Dataset License
+
+Version 1.0
+
+Copyright (c) 2026 DoorDash, Inc. ("Licensor"). All rights reserved except as expressly granted below.
+
+1. Definitions
+
+"Dataset" means the voice and speech data and any associated files, recordings, transcriptions, annotations, labels, metadata, and derived data made available by Licensor under this License.
+
+"Adapted Material" means material derived from or based upon the Dataset in which the Dataset is translated, altered, arranged, transformed, or otherwise modified, including any dataset, model input, or derived collection created in whole or in part from the Dataset.
+
+"Data Subject" means a natural person whose voice, likeness, or personal information appears in or can be derived from the Dataset.
+
+"Biometric Identifier" means a voiceprint or any other measurement, template, embedding, or representation derived from an individual's voice or other biometric characteristic that can be used, alone or in combination with other information, to identify a natural person.
+
+"You" (or "Your") means the individual or entity exercising the rights granted under this License.
+
+"Share" means to provide the Dataset or Adapted Material to any third party by any means, including reproduction, public display, distribution, transmission, or making available.
+
+"Copyright and Similar Rights" means copyright and rights closely related to copyright, including database rights (however denominated), without regard to how the rights are labeled or categorized.
+
+"Effective Technological Measures" means measures that, absent proper authority, may not be circumvented under laws fulfilling obligations under Article 11 of the WIPO Copyright Treaty and similar international agreements.
+
+2. License Grant
+
+2.1 Grant of rights. Subject to the terms and conditions of this License, and in particular the restriction in Section 5, Licensor grants You a worldwide, royalty-free, non-exclusive, irrevocable (except as provided in Section 6) license to exercise the Copyright and Similar Rights in the Dataset to:
+
+  (a) use, reproduce, and analyze the Dataset, in whole or in part;
+
+  (b) create Adapted Material; and
+
+  (c) Share the Dataset and Adapted Material,
+
+for any purpose that is not prohibited by Section 5.
+
+2.2 Term. The rights granted under this License apply for the term of the applicable Copyright and Similar Rights in the Dataset.
+
+2.3 Media and formats. You may exercise the licensed rights in all media and formats now known or later created, and may make technical modifications necessary to do so. Licensor waives any right to prohibit such technical modifications.
+
+2.4 Downstream recipients. Each time You Share the Dataset or Adapted Material, the recipient automatically receives an offer from Licensor to exercise the licensed rights under the terms and conditions of this License. You may not offer or impose any additional or different terms that restrict exercise of the licensed rights, and You may not apply any Effective Technological Measures that restrict exercise by any recipient. This Section 2.4 does not relieve You of the obligation to pass through Section 5 in full (see Section 4.2).
+
+2.5 No endorsement. Nothing in this License constitutes or may be construed as permission to assert or imply that You are, or that Your use is, connected with, sponsored, endorsed, or granted official status by Licensor.
+
+2.6 Rights not granted.
+
+  (a) Privacy, publicity, and personality rights. Moral rights and the publicity, privacy, and personality rights of any Data Subject are not licensed under this License. To the limited extent necessary to allow You to exercise the licensed rights, Licensor agrees not to assert any such rights it holds; Licensor makes no such agreement on behalf of any Data Subject or other third party. You are solely responsible for obtaining any consent or permission required with respect to the privacy, publicity, or personality rights of any Data Subject in connection with Your use.
+
+  (b) Patents and trademarks. No patent or trademark rights are licensed under this License.
+
+  (c) Royalties. Licensor waives any right to collect royalties from You for exercise of the licensed rights.
+
+3. Attribution Conditions
+
+If You Share the Dataset or Adapted Material, You must:
+
+  (a) retain the following if supplied by Licensor with the Dataset: (i) identification of the Licensor and of any party designated to receive attribution; (ii) a copyright notice; (iii) a notice referring to this License; (iv) a notice referring to the disclaimer of warranties in Section 6; and (v) a URI or hyperlink to the Dataset to the extent reasonably practicable;
+
+  (b) indicate whether You modified the Dataset and retain an indication of any previous modifications; and
+
+  (c) indicate that the Dataset (and any Adapted Material You Share) is licensed under this License, and include the text of, or a URI or hyperlink to, this License.
+
+You may satisfy the conditions of this Section 3 in any reasonable manner based on the medium, means, and context in which You Share the Dataset or Adapted Material.
+
+4. Database Rights and Pass-Through
+
+4.1 Sui generis database rights. Where the licensed rights include sui generis database rights that apply to Your use, those rights are included in the grant in Section 2, and the extraction, reuse, reproduction, or Sharing of all or a substantial portion of the contents of the Dataset is treated as use of the Dataset under this License.
+
+4.2 Pass-through of the Section 5 restriction. The restriction in Section 5 is a condition of this License and binds every recipient of the Dataset or Adapted Material. Whenever You Share the Dataset or Adapted Material, You must include the text of Section 5 and this Section 4.2, and You must not sublicense, distribute, or otherwise make available the Dataset or Adapted Material under any terms that omit, weaken, or purport to remove Section 5.
+
+5. Additional Use Restriction — Biometric Identification and Re-identification
+
+5.1 Restriction. Notwithstanding any other provision of this License, You shall not, and shall not permit, assist, or enable any third party to, use the Dataset, any portion thereof, or any Adapted Material to:
+
+  (a) create, derive, extract, train, or generate a voiceprint or any other Biometric Identifier;
+
+  (b) identify, re-identify, or attempt to identify any Data Subject, or link or attempt to link any Data Subject to any other data, record, account, or identity; or
+
+  (c) locate, surveil, monitor, contact, or attempt to contact any Data Subject.
+
+5.2 Privacy and lawful use. You shall comply with all data protection, privacy, biometric, and related laws applicable to Your use of the Dataset, and You shall not use the Dataset in any manner that would cause Licensor or any recipient to violate such laws.
+
+5.3 Nature and survival. The restriction in this Section 5 is both (i) a condition of and limitation on the license granted in Section 2, and (ii) an independent and binding covenant that applies to You regardless of whether any portion of the Dataset is protected by Copyright and Similar Rights. This Section 5 survives any expiration or termination of this License.
+
+6. Disclaimer of Warranties and Limitation of Liability
+
+6.1 Warranty disclaimer. Unless otherwise separately agreed in writing, the Dataset is provided "AS IS" and "AS AVAILABLE," and Licensor makes no representations or warranties of any kind concerning the Dataset, whether express, implied, statutory, or other, including without limitation warranties of title, merchantability, fitness for a particular purpose, non-infringement, absence of latent or other defects, accuracy, completeness, or the presence or absence of errors, whether or not known or discoverable. Without limiting the foregoing, Licensor does not warrant that the Dataset is free of the voices or personal information of persons other than consenting Data Subjects, or that it is anonymized or de-identified. Where a disclaimer of warranties is not permitted in whole or in part, this disclaimer may not apply to You.
+
+6.2 Limitation of liability. To the fullest extent permitted by law, in no event will Licensor be liable to You on any legal theory (including negligence) for any direct, indirect, special, incidental, consequential, punitive, exemplary, or other losses, costs, expenses, or damages arising out of this License or the use of the Dataset, even if Licensor has been advised of the possibility of such losses. Where a limitation of liability is not permitted in whole or in part, this limitation may not apply to You.
+
+6.3 The disclaimer and limitation above are to be interpreted in a manner that, to the extent possible, most closely approximates an absolute disclaimer and waiver of all liability.
+
+7. Term and Termination
+
+7.1 This License applies for the term described in Section 2.2. However, if You fail to comply with this License, then Your rights under Section 2 terminate automatically.
+
+7.2 Where Your right to use the Dataset has terminated under Section 7.1, it reinstates (a) automatically as of the date the violation is cured, provided it is cured within 30 days of Your discovery of the violation; or (b) upon express reinstatement by Licensor. This Section 7.2 does not affect any right Licensor may have to seek remedies for Your violations.
+
+7.3 For the avoidance of doubt, Licensor may also offer the Dataset under separate terms or stop distributing the Dataset at any time; doing so will not terminate this License.
+
+7.4 Sections 1, 5, 6, 7, and 8 survive termination of this License.
+
+8. Other Terms and Interpretation
+
+8.1 Licensor is not bound by any additional or different terms communicated by You unless expressly agreed in writing.
+
+8.2 Any arrangements, understandings, or agreements regarding the Dataset not stated in this License are separate from and independent of the terms of this License.
+
+8.3 Severability. If any provision of this License is deemed unenforceable, it will be automatically reformed to the minimum extent necessary to make it enforceable. If it cannot be reformed, it will be severed from this License without affecting the enforceability of the remaining terms and conditions.
+
+8.4 No term of this License will be waived and no failure to comply consented to unless expressly agreed to by Licensor in writing.
+
+8.5 Nothing in this License constitutes or may be interpreted as a limitation upon, or waiver of, any privileges and immunities that apply to Licensor or You, including from the legal processes of any jurisdiction or authority.
+
+8.6 Governing law. This License is governed by the laws of the State of California, excluding its conflict-of-laws rules, except where mandatory local law provides otherwise.

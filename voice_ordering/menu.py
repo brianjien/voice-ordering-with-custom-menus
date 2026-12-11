@@ -1,6 +1,8 @@
 """Load and match restaurant menus."""
 
 import json
+import re
+import unicodedata
 from difflib import get_close_matches
 from pathlib import Path
 
@@ -9,7 +11,34 @@ from .text import stem, tokenize
 
 def phrase_key(text):
     """Normalize a menu phrase."""
-    return tuple(stem(word) for word in tokenize(text))
+    text = "".join(char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char))
+    return tuple("and" if word == "&" else stem(word) for word in tokenize(text)
+                 if word == "&" or any(char.isalnum() for char in word))
+
+
+def short_aliases(entry):
+    """Derive exact shortened food names without dropping dietary exclusions."""
+    if "customizations" not in entry:
+        return set()
+    match = re.fullmatch(r"(.*?)\s*\(([^()]+)\)\s*", entry["name"])
+    main = phrase_key(match[1] if match else entry["name"])
+    detail = phrase_key(match[2]) if match else ()
+    if set(main + detail) & {"no", "not", "without", "free", "vegan", "vegetarian", "decaf"}:
+        return set()
+    bases = [main, *(main[i:] for i in range(1, len(main) - 1))]
+    bases = [base for base in bases if base and base[0] not in {"with", "and", "or", "of", "the", "a", "an", "on", "in"}]
+    return {key for base in bases for key in (base, base + detail, detail + base)}
+
+
+def alias_index(options):
+    """Prefer full menu aliases over shortened names."""
+    exact, shortened = {}, {}
+    for option in options:
+        for key in Menu.aliases(option):
+            exact.setdefault(key, {})[option["id"]] = option
+        for key in short_aliases(option):
+            shortened.setdefault(key, {})[option["id"]] = option
+    return {**shortened, **exact}
 
 
 def entries(values):
@@ -70,16 +99,18 @@ class Menu:
     @staticmethod
     def aliases(entry):
         """List normalized entry aliases."""
-        return {phrase_key(alias) for alias in [entry["name"], *entry.get("aliases", [])]}
+        names = [entry["name"], *entry.get("aliases", [])]
+        match = re.fullmatch(r"(.*?)\s*\(([^()]+)\)\s*", entry["name"])
+        if match:
+            names.append(f"{match[2]} {match[1]}")
+        return {phrase_key(alias) for alias in names}
 
     @classmethod
     def matches(cls, tokens, options):
-        """Find longest exact menu phrases."""
-        words = tuple(stem(token) for token in tokens)
-        index = {}
-        for option in options:
-            for alias in cls.aliases(option):
-                index.setdefault(alias, {})[option["id"]] = option
+        """Match menu phrases while retaining original token positions."""
+        positions = [(i, word) for i, token in enumerate(tokens) for word in phrase_key(token)]
+        words = tuple(word for _, word in positions)
+        index = alias_index(options)
         found = []
         position = 0
         lengths = sorted({len(alias) for alias in index}, reverse=True)
@@ -87,7 +118,14 @@ class Menu:
             for length in lengths:
                 match = index.get(words[position:position + length])
                 if match and position + length <= len(words):
-                    found.append({"start": position, "end": position + length, "options": list(match.values())})
+                    separated = any(
+                        positions[cut][0] > positions[cut - 1][0] + 1
+                        and words[position:cut] in index and words[cut:position + length] in index
+                        for cut in range(position + 1, position + length)
+                    )
+                    if separated:
+                        continue
+                    found.append({"start": positions[position][0], "end": positions[position + length - 1][0] + 1, "options": list(match.values())})
                     position += length
                     break
             else:
@@ -98,7 +136,7 @@ class Menu:
     def resolve(cls, text, options):
         """Resolve an exact menu alias."""
         key = phrase_key(text)
-        return [option for option in options if key in cls.aliases(option)]
+        return list(alias_index(options).get(key, {}).values())
 
     def suggestions(self, text):
         """Suggest names without selecting them."""

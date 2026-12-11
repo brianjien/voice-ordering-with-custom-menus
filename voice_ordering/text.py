@@ -3,6 +3,7 @@
 import re
 
 TOKEN = re.compile(r"\w+(?:['’]\w+)*|[^\w\s]", re.UNICODE)
+FILLERS = {"uh", "um", "uhm", "umm", "ah", "ahh", "hmm", "erm"}
 
 
 def tokenize(text):
@@ -136,12 +137,20 @@ class FeatureExtractor:
                             rows[index][f"phrase:{field}:end"] = True
         cues = {"no", "not", "without", "hold", "avoid", "skip", "remove", "except", "dont", "don't"}
         head_positions = [index for index, word in enumerate(stems) if word in self.heads]
+        content_positions = [i for i, word in enumerate(words) if word not in FILLERS]
         last_cue = None
         for index, row in enumerate(rows):
             word = words[index]
             row["stem"] = stems[index]
             row["punctuation"] = not any(character.isalnum() for character in word)
             row["has_digit"] = any(character.isdigit() for character in word)
+            if self.version >= 4:
+                row["filler"] = word in FILLERS
+                before = [position for position in content_positions if position < index][-2:]
+                after = [position for position in content_positions if position > index][:2]
+                for direction, positions in ((-1, reversed(before)), (1, after)):
+                    for distance, position in enumerate(positions, 1):
+                        row[f"content{direction * distance}"] = stems[position]
             for distance in (-3, -2, -1, 0, 1, 2, 3):
                 neighbor = index + distance
                 if 0 <= neighbor < len(tokens):
@@ -182,10 +191,17 @@ class FeatureExtractor:
                     for field in classes[index]:
                         if field == "MODIFIER":
                             beginnings = [begin for begin, _, counts in longest[index] if "MODIFIER" in counts]
-                            negated = any(begin > last_cue and all(word in {"the", "any"} for word in words[last_cue + 1:begin]) for begin in beginnings)
+                            allowed = {"the", "any"} | (FILLERS if self.version >= 4 else set())
+                            negated = any(begin > last_cue and all(word in allowed for word in words[last_cue + 1:begin]) for begin in beginnings)
                         else:
                             negated = not intervening
                         row[f"field_negated:{field}"] = negated
+                if self.version >= 4:
+                    for begin, _, counts in longest[index]:
+                        for field in counts:
+                            polarity = "negative" if row.get(f"field_negated:{field}", False) else "positive"
+                            position = "B" if index == begin else "I"
+                            row[f"phrase_polarity:{field}:{position}:{polarity}"] = True
             if word in cues:
                 last_cue = index
             elif word in {".", "!", "?", ";", "but", "with", "add"}:
