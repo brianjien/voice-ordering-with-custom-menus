@@ -1,0 +1,2195 @@
+{
+  "report_date": "2026-12-11",
+  "text_runs": [
+    {
+      "run": "CRF feature v2",
+      "cohort": "Historical synthetic validation",
+      "evidence": {
+        "path": "artifacts/crf_candidate/metrics.json",
+        "sha256": "db93c2c3a97b4e4dc23165cef5053f4ec234512ea113302f538ee5d90eb6713c"
+      },
+      "metrics": {
+        "examples": 5832,
+        "exact_tag_sequence_accuracy": 0.9070644718792867,
+        "entity_micro": {
+          "precision": 0.9772122614227877,
+          "recall": 0.9840705902909228,
+          "f1": 0.9806294345536064,
+          "support": 34339
+        }
+      },
+      "training": {
+        "feature_version": 2,
+        "c1": 0.1,
+        "c2": 0.1,
+        "rare_weight": null,
+        "train_examples": 27350,
+        "fit_examples": null,
+        "validation_examples": 5832,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "b74b83666bb2729ded10ea2568e7847ea12090222a24cb8be4c19855424b9c5e"
+        }
+      }
+    },
+    {
+      "run": "CRF feature v2",
+      "cohort": "Historical human PIZZA development",
+      "evidence": {
+        "path": "artifacts/crf_candidate/human_pizza_metrics.json",
+        "sha256": "e0db4e25fb9a6755223b9f6c377f1dd02e749a66492b763fc1327a8afff55948"
+      },
+      "metrics": {
+        "examples": 348,
+        "exact_tag_sequence_accuracy": 0.7385057471264368,
+        "entity_micro": {
+          "precision": 0.9663636363636363,
+          "recall": 0.9516562220232766,
+          "f1": 0.9589535408209292,
+          "support": 2234
+        }
+      },
+      "training": {
+        "feature_version": 2,
+        "c1": 0.1,
+        "c2": 0.1,
+        "rare_weight": null,
+        "train_examples": 27350,
+        "fit_examples": null,
+        "validation_examples": 5832,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "b74b83666bb2729ded10ea2568e7847ea12090222a24cb8be4c19855424b9c5e"
+        }
+      }
+    },
+    {
+      "run": "CRF feature v3",
+      "cohort": "Historical synthetic validation",
+      "evidence": {
+        "path": "artifacts/crf_v3_candidate/metrics.json",
+        "sha256": "4100bea3fa11e8d1372cae197aa2518c13270a6fc1211f037410f6452367b6af"
+      },
+      "metrics": {
+        "examples": 5832,
+        "exact_tag_sequence_accuracy": 0.913923182441701,
+        "entity_micro": {
+          "precision": 0.9998522327629518,
+          "recall": 0.9852354465767786,
+          "f1": 0.9924900258155364,
+          "support": 34339
+        }
+      },
+      "training": {
+        "feature_version": 3,
+        "c1": 0.1,
+        "c2": 0.1,
+        "rare_weight": null,
+        "train_examples": 27350,
+        "fit_examples": null,
+        "validation_examples": 5832,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "b74b83666bb2729ded10ea2568e7847ea12090222a24cb8be4c19855424b9c5e"
+        }
+      }
+    },
+    {
+      "run": "CRF feature v3",
+      "cohort": "Historical human PIZZA development",
+      "evidence": {
+        "path": "artifacts/crf_v3_candidate/human_pizza_metrics.json",
+        "sha256": "7451de59470a449da6a8ac032109273a460bd79a9dc1b8d7faad425db55df820"
+      },
+      "metrics": {
+        "examples": 348,
+        "exact_tag_sequence_accuracy": 0.7873563218390804,
+        "entity_micro": {
+          "precision": 0.9750453720508166,
+          "recall": 0.9619516562220233,
+          "f1": 0.9684542586750788,
+          "support": 2234
+        }
+      },
+      "training": {
+        "feature_version": 3,
+        "c1": 0.1,
+        "c2": 0.1,
+        "rare_weight": null,
+        "train_examples": 27350,
+        "fit_examples": null,
+        "validation_examples": 5832,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "b74b83666bb2729ded10ea2568e7847ea12090222a24cb8be4c19855424b9c5e"
+        }
+      }
+    },
+    {
+      "run": "CRF v3, stronger L1",
+      "cohort": "Historical synthetic validation",
+      "evidence": {
+        "path": "artifacts/crf_v3_regularized/metrics.json",
+        "sha256": "e12b41a8c9efc8d7c041bda15e7265c850c7c64810f29eb6879ffeab56850478"
+      },
+      "metrics": {
+        "examples": 5832,
+        "exact_tag_sequence_accuracy": 0.906721536351166,
+        "entity_micro": {
+          "precision": 0.9998520491196923,
+          "recall": 0.98401234747663,
+          "f1": 0.9918689641001555,
+          "support": 34339
+        }
+      },
+      "training": {
+        "feature_version": 3,
+        "c1": 1.0,
+        "c2": 0.1,
+        "rare_weight": null,
+        "train_examples": 27350,
+        "fit_examples": null,
+        "validation_examples": 5832,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "b74b83666bb2729ded10ea2568e7847ea12090222a24cb8be4c19855424b9c5e"
+        }
+      }
+    },
+    {
+      "run": "CRF v3, stronger L1",
+      "cohort": "Historical human PIZZA development",
+      "evidence": {
+        "path": "artifacts/crf_v3_regularized/human_pizza_metrics.json",
+        "sha256": "37950ebe5e0fa1bd4171740f544d1634e9b378c6348e27a1a8041c0385c0b0a4"
+      },
+      "metrics": {
+        "examples": 348,
+        "exact_tag_sequence_accuracy": 0.7988505747126436,
+        "entity_micro": {
+          "precision": 0.9773345421577516,
+          "recall": 0.9650850492390332,
+          "f1": 0.9711711711711712,
+          "support": 2234
+        }
+      },
+      "training": {
+        "feature_version": 3,
+        "c1": 1.0,
+        "c2": 0.1,
+        "rare_weight": null,
+        "train_examples": 27350,
+        "fit_examples": null,
+        "validation_examples": 5832,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "b74b83666bb2729ded10ea2568e7847ea12090222a24cb8be4c19855424b9c5e"
+        }
+      }
+    },
+    {
+      "run": "CRF v3, rare labels weighted 4x",
+      "cohort": "Historical synthetic validation",
+      "evidence": {
+        "path": "artifacts/crf_v3_balanced/metrics.json",
+        "sha256": "9a028f3f5ddb2b65b3eecd0a0e3c448a1cf66fee86fc6f04e58b502a1a61c90f"
+      },
+      "metrics": {
+        "examples": 5832,
+        "exact_tag_sequence_accuracy": 0.9140946502057613,
+        "entity_micro": {
+          "precision": 0.9998817862103614,
+          "recall": 0.985264567983925,
+          "f1": 0.9925193616521943,
+          "support": 34339
+        }
+      },
+      "training": {
+        "feature_version": 3,
+        "c1": 0.1,
+        "c2": 0.1,
+        "rare_weight": 4,
+        "train_examples": 27350,
+        "fit_examples": 30152,
+        "validation_examples": 5832,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "b74b83666bb2729ded10ea2568e7847ea12090222a24cb8be4c19855424b9c5e"
+        }
+      }
+    },
+    {
+      "run": "CRF v3, rare labels weighted 4x",
+      "cohort": "Historical human PIZZA development",
+      "evidence": {
+        "path": "artifacts/crf_v3_balanced/human_pizza_metrics.json",
+        "sha256": "1c51b6d8f06ae21382aa9b9cab86a9da26e18a2de37fde2e20892a2d2423f3e0"
+      },
+      "metrics": {
+        "examples": 348,
+        "exact_tag_sequence_accuracy": 0.8045977011494253,
+        "entity_micro": {
+          "precision": 0.9755656108597285,
+          "recall": 0.9650850492390332,
+          "f1": 0.9702970297029703,
+          "support": 2234
+        }
+      },
+      "training": {
+        "feature_version": 3,
+        "c1": 0.1,
+        "c2": 0.1,
+        "rare_weight": 4,
+        "train_examples": 27350,
+        "fit_examples": 30152,
+        "validation_examples": 5832,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "b74b83666bb2729ded10ea2568e7847ea12090222a24cb8be4c19855424b9c5e"
+        }
+      }
+    },
+    {
+      "run": "Current CRF",
+      "cohort": "Combined validation",
+      "evidence": {
+        "path": "artifacts/crf/metrics.json",
+        "sha256": "fbc2d55f7c0ea46dfb98dfae8e20ff8f2b25d38ac7c7f1994cbeb866df938d18"
+      },
+      "metrics": {
+        "examples": 6180,
+        "exact_tag_sequence_accuracy": 0.9079288025889968,
+        "target_exact_tag_sequence_accuracy": 0.8,
+        "target_met": true,
+        "entity_micro": {
+          "precision": 0.998390989541432,
+          "recall": 0.9840319361277445,
+          "f1": 0.9911594602038006,
+          "support": 36573
+        }
+      },
+      "training": {
+        "feature_version": 3,
+        "c1": 0.1,
+        "c2": 0.1,
+        "rare_weight": 4,
+        "train_examples": 27350,
+        "fit_examples": 30152,
+        "validation_examples": 6180,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "781e6be9fbe898750cb3a3a10d08df6c6492e83f4178cf21ba3f0bf7c738e5ec"
+        }
+      }
+    },
+    {
+      "run": "CRF tuning candidate, c2=0.05, 200 iterations",
+      "cohort": "Combined validation",
+      "evidence": {
+        "path": "artifacts/crf_tuned/metrics.json",
+        "sha256": "10ef6e163a53cd5e3d1b15282bab37e84ef877682a087fb343d37320c7b9ffbe"
+      },
+      "metadata_evidence": {
+        "path": "artifacts/crf_tuned/metadata.json",
+        "sha256": "51f9ac79093d244c3839a1cb05b8bd128ef140f4c96ab7ab2ea1541c4b7ea073"
+      },
+      "metrics": {
+        "examples": 6180,
+        "exact_tag_sequence_accuracy": 0.9009708737864077,
+        "target_exact_tag_sequence_accuracy": 0.8,
+        "target_met": true,
+        "entity_micro": {
+          "precision": 0.9984445308593967,
+          "recall": 0.9828562053974244,
+          "f1": 0.9905890458146746,
+          "support": 36573
+        }
+      },
+      "training": {
+        "model": "linear-chain CRF",
+        "algorithm": "lbfgs",
+        "c1": 0.1,
+        "c2": 0.05,
+        "feature_version": 3,
+        "lexicon_phrases": 514,
+        "rare_weight": 4,
+        "oversampled_fields": [
+          "STYLE",
+          "NOT_MODIFIER"
+        ],
+        "fit_examples": 30152,
+        "schema_version": 2,
+        "max_iterations": 200,
+        "train_examples": 27350,
+        "validation_examples": 6180,
+        "labels": [
+          "B-CONTAINER",
+          "B-ITEM",
+          "B-MODIFIER",
+          "B-NOT_MODIFIER",
+          "B-NOT_STYLE",
+          "B-NOT_TOPPING",
+          "B-NUMBER",
+          "B-SIZE",
+          "B-STYLE",
+          "B-TOPPING",
+          "B-VOLUME",
+          "I-CONTAINER",
+          "I-ITEM",
+          "I-MODIFIER",
+          "I-NOT_STYLE",
+          "I-NOT_TOPPING",
+          "I-NUMBER",
+          "I-SIZE",
+          "I-STYLE",
+          "I-TOPPING",
+          "I-VOLUME",
+          "O"
+        ],
+        "scope": "token spans only; no order grouping, menu resolution, or audio",
+        "training_and_evaluation_seconds": 208.73952324897982,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "781e6be9fbe898750cb3a3a10d08df6c6492e83f4178cf21ba3f0bf7c738e5ec"
+        },
+        "packages": {
+          "sklearn-crfsuite": "0.5.0",
+          "python-crfsuite": "0.9.12",
+          "scikit-learn": "1.9.1"
+        }
+      },
+      "selection": "Rejected: fewer exact matches and lower entity F1 than selected CRF",
+      "exact_correct": 5568,
+      "baseline_exact_correct": 5611,
+      "weak_fields": {
+        "STYLE": {
+          "precision": 0.9863013698630136,
+          "recall": 0.32653061224489793,
+          "f1": 0.4906303236797274,
+          "support": 441
+        },
+        "NOT_STYLE": {
+          "precision": 1.0,
+          "recall": 0.02158273381294964,
+          "f1": 0.04225352112676056,
+          "support": 278
+        }
+      }
+    },
+    {
+      "run": "CRF feature v4, style contrasts and fillers",
+      "cohort": "Combined validation",
+      "evidence": {
+        "path": "artifacts/crf_v4/metrics.json",
+        "sha256": "9e2e9be11a6e04481285434c19098a3a768d4870434da2e547207a08800a16d6"
+      },
+      "metadata_evidence": {
+        "path": "artifacts/crf_v4/metadata.json",
+        "sha256": "ed05012815239cd04b86cbf94a60946acdbf3b804b4f4d30c12c30cd8be58356"
+      },
+      "metrics": {
+        "examples": 6180,
+        "exact_tag_sequence_accuracy": 0.9936893203883496,
+        "target_exact_tag_sequence_accuracy": 0.8,
+        "target_met": true,
+        "entity_micro": {
+          "precision": 0.9990429575346587,
+          "recall": 0.9989883247204222,
+          "f1": 0.9990156403806191,
+          "support": 36573
+        },
+        "per_field": {
+          "CONTAINER": {
+            "precision": 1.0,
+            "recall": 0.9947643979057592,
+            "f1": 0.9973753280839895,
+            "support": 191
+          },
+          "ITEM": {
+            "precision": 0.9987131367292226,
+            "recall": 0.9997852925389157,
+            "f1": 0.9992489270386267,
+            "support": 9315
+          },
+          "MODIFIER": {
+            "precision": 1.0,
+            "recall": 0.9945848375451264,
+            "f1": 0.9972850678733033,
+            "support": 1108
+          },
+          "NOT_MODIFIER": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 85
+          },
+          "NOT_STYLE": {
+            "precision": 1.0,
+            "recall": 0.9964028776978417,
+            "f1": 0.9981981981981982,
+            "support": 278
+          },
+          "NOT_TOPPING": {
+            "precision": 0.9993178717598908,
+            "recall": 0.9986366734832992,
+            "f1": 0.9989771564950561,
+            "support": 1467
+          },
+          "NUMBER": {
+            "precision": 0.9985747176844644,
+            "recall": 0.9998902184652542,
+            "f1": 0.9992320351069666,
+            "support": 9109
+          },
+          "SIZE": {
+            "precision": 0.9981132075471698,
+            "recall": 0.9956085319949812,
+            "f1": 0.9968592964824121,
+            "support": 1594
+          },
+          "STYLE": {
+            "precision": 0.9954853273137697,
+            "recall": 1.0,
+            "f1": 0.9977375565610859,
+            "support": 441
+          },
+          "TOPPING": {
+            "precision": 0.9996845177064437,
+            "recall": 0.9986605735896628,
+            "f1": 0.9991722833155965,
+            "support": 12692
+          },
+          "VOLUME": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 293
+          }
+        }
+      },
+      "training": {
+        "model": "linear-chain CRF",
+        "algorithm": "lbfgs",
+        "c1": 0.1,
+        "c2": 0.1,
+        "feature_version": 4,
+        "lexicon_phrases": 514,
+        "rare_weight": 4,
+        "oversampled_fields": [
+          "STYLE",
+          "NOT_MODIFIER",
+          "NOT_STYLE"
+        ],
+        "augmented_examples": 7021,
+        "augmentation_seed": 42,
+        "fit_rows_sha256": "a1ee307ebeb9a7572212619ad819d31774eb1b7a50670c5ed9afcea0802e4f8f",
+        "fit_examples": 43314,
+        "schema_version": 2,
+        "max_iterations": 150,
+        "train_examples": 27350,
+        "validation_examples": 6180,
+        "labels": [
+          "B-CONTAINER",
+          "B-ITEM",
+          "B-MODIFIER",
+          "B-NOT_MODIFIER",
+          "B-NOT_STYLE",
+          "B-NOT_TOPPING",
+          "B-NUMBER",
+          "B-SIZE",
+          "B-STYLE",
+          "B-TOPPING",
+          "B-VOLUME",
+          "I-CONTAINER",
+          "I-ITEM",
+          "I-MODIFIER",
+          "I-NOT_STYLE",
+          "I-NOT_TOPPING",
+          "I-NUMBER",
+          "I-SIZE",
+          "I-STYLE",
+          "I-TOPPING",
+          "I-VOLUME",
+          "O"
+        ],
+        "scope": "token spans only; no order grouping, menu resolution, or audio",
+        "training_and_evaluation_seconds": 230.3375718590105,
+        "input_sha256": {
+          "train": "60f55d501de46bf2cd6a6986171dcd26851de4f3c495d4b1b0c46ca198362ac2",
+          "validation": "781e6be9fbe898750cb3a3a10d08df6c6492e83f4178cf21ba3f0bf7c738e5ec"
+        },
+        "packages": {
+          "sklearn-crfsuite": "0.5.0",
+          "python-crfsuite": "0.9.12",
+          "scikit-learn": "1.9.1"
+        }
+      },
+      "verification": {
+        "recomputed_scores_match": true,
+        "source_hashes_match": true,
+        "augmented_fit_hash_matches": true,
+        "added_transcripts_matching_validation": 0
+      },
+      "exact_correct": 6141,
+      "baseline_exact_correct": 5611,
+      "paired_newly_correct": 531,
+      "paired_newly_wrong": 1,
+      "selection": "Best measured combined development CRF result; separate candidate, default not replaced",
+      "comparison_limit": "Includes extra training augmentation; validation predominantly synthetic; not an independent final test or controlled comparison with unaugmented BERT"
+    }
+  ],
+  "bert": {
+    "run": "BERT",
+    "cohort": "Combined validation, according to saved notebook output",
+    "recorded_output": "Validation examples: 6,180\nEntity-level F1: 97.82%\nExact BIO sequence accuracy: 88.64%",
+    "evidence": {
+      "path": "notebooks/train_bert.ipynb",
+      "sha256": "5ac99f6c3d3ae7e37df16f3cae2e97d9a716ee98fc228f1bc9616e6d06a854cb"
+    },
+    "checkpoint_available_locally": false,
+    "verification": "Notebook output only; checkpoint, predictions and training metadata are unavailable locally, so its dataset fingerprint and score have not been reproduced."
+  },
+  "audio_runs": [
+    {
+      "run": "A0: base.en without menu context",
+      "cohort": "Development shard 0",
+      "evidence": {
+        "path": "artifacts/audio/crf_baseline.json",
+        "sha256": "49e265024dfa907c56ff356dd55a199bbb80c6527d5296391fc001d0bf7e3edb"
+      },
+      "metrics": {
+        "examples": 69,
+        "word_error_rate": 0.3643031784841076,
+        "word_errors": 149,
+        "reference_words": 409,
+        "exact_transcript_accuracy": 0.2463768115942029,
+        "audio_seconds": 235.111,
+        "pipeline_seconds": 33.01139357313514,
+        "mean_pipeline_seconds": 0.4784259938135527,
+        "real_time_factor": 0.1404076949744382,
+        "clarification_rate": 0.8695652173913043,
+        "order_accuracy": null,
+        "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+        "manifest": "data/raw/doordash/manifest.jsonl",
+        "backend": "crf",
+        "whisper_model": "base.en"
+      }
+    },
+    {
+      "run": "A1: base.en with menu hints",
+      "cohort": "Development shard 0",
+      "evidence": {
+        "path": "artifacts/audio/crf_menu_hints.json",
+        "sha256": "8d3426357d1ded869ace5520c38be3de4563e5988427dc7fd2d6373340295b6b"
+      },
+      "metrics": {
+        "examples": 69,
+        "word_error_rate": 0.26405867970660146,
+        "word_errors": 108,
+        "reference_words": 409,
+        "exact_transcript_accuracy": 0.37681159420289856,
+        "audio_seconds": 235.111,
+        "pipeline_seconds": 37.69758790591732,
+        "mean_pipeline_seconds": 0.5463418537089466,
+        "real_time_factor": 0.16033953284158256,
+        "clarification_rate": 0.6231884057971014,
+        "order_accuracy": null,
+        "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+        "manifest": "data/raw/doordash/manifest.jsonl",
+        "backend": "crf",
+        "whisper_model": "base.en",
+        "menu_hints": true
+      }
+    },
+    {
+      "run": "A2: menu matching and parser safeguards",
+      "cohort": "Development shard 0",
+      "evidence": {
+        "path": "artifacts/audio/shard0_base_current.json",
+        "sha256": "ea49458b6abe910685a2ddf98d49fd419aa3ae70518447f563176bac7faffa82"
+      },
+      "metrics": {
+        "examples": 69,
+        "word_error_rate": 0.26405867970660146,
+        "word_errors": 108,
+        "reference_words": 409,
+        "exact_transcript_accuracy": 0.37681159420289856,
+        "audio_seconds": 235.111,
+        "pipeline_seconds": 40.39171006102697,
+        "mean_pipeline_seconds": 0.5853871023337242,
+        "real_time_factor": 0.17179846991857875,
+        "clarification_rate": 0.5797101449275363,
+        "reference_clarification_rate": 0.5507246376811594,
+        "asr_added_clarifications": 5,
+        "order_accuracy": null,
+        "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+        "manifest": "data/raw/doordash/manifest.jsonl",
+        "backend": "crf",
+        "whisper_model": "base.en",
+        "menu_hints": true
+      }
+    },
+    {
+      "run": "A3: small.en with menu hints",
+      "cohort": "Development shard 0",
+      "evidence": {
+        "path": "artifacts/audio/shard0_small_menu.json",
+        "sha256": "663e67dd61347912da8782aa5d30ee3d7408275bce5127cc186eda9101c68812"
+      },
+      "metrics": {
+        "examples": 69,
+        "word_error_rate": 0.20537897310513448,
+        "word_errors": 84,
+        "reference_words": 409,
+        "exact_transcript_accuracy": 0.43478260869565216,
+        "audio_seconds": 235.111,
+        "pipeline_seconds": 115.0155974329682,
+        "mean_pipeline_seconds": 1.666892716419829,
+        "real_time_factor": 0.4891970066605485,
+        "clarification_rate": 0.5362318840579711,
+        "reference_clarification_rate": 0.5507246376811594,
+        "asr_added_clarifications": 3,
+        "order_accuracy": null,
+        "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+        "manifest": "data/raw/doordash/manifest.jsonl",
+        "backend": "crf",
+        "whisper_model": "small.en",
+        "menu_hints": true,
+        "evaluated_at_utc": "2026-12-11T06:14:29.746700+00:00",
+        "manifest_sha256": "708badb44641a0612b57cca00e466fb05dedb7d3ba13b1770b5fd69ca69192e4",
+        "source_sha256": {
+          "speech.py": "14e6477645c83228c4d8ad381a81fff2ca0a62200d5e86216b9e0467b8a9cf76",
+          "orders.py": "57d2bd86ed4cc847353b02097103eb49a638145515fd3f531583256c09d103c4",
+          "menu.py": "7b992c2197f6cdac52ac3a1f60990fd34637c2eb5ef1b3b4ad7f945ac1d6686a",
+          "crf.py": "d850aec6a6609a809731d0a195ef3091f488f9c7b1a93b9ad505a9d317779e8b"
+        }
+      }
+    },
+    {
+      "run": "B0: base.en baseline on additional audio",
+      "cohort": "Additional evaluation shard 1",
+      "evidence": {
+        "path": "artifacts/audio/shard1_base.json",
+        "sha256": "f9c967d2e12824f543b374939db7b7c275821638eda8506adc506525fc14df2d"
+      },
+      "metrics": {
+        "examples": 79,
+        "word_error_rate": 0.2776470588235294,
+        "word_errors": 118,
+        "reference_words": 425,
+        "exact_transcript_accuracy": 0.3670886075949367,
+        "audio_seconds": 221.167,
+        "pipeline_seconds": 43.87948076007888,
+        "mean_pipeline_seconds": 0.5554364653174542,
+        "real_time_factor": 0.19839976470304738,
+        "clarification_rate": 0.6455696202531646,
+        "reference_clarification_rate": 0.5822784810126582,
+        "asr_added_clarifications": 11,
+        "order_accuracy": null,
+        "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+        "manifest": "data/raw/doordash/shard-1/manifest.jsonl",
+        "backend": "crf",
+        "whisper_model": "base.en",
+        "menu_hints": true,
+        "evaluated_at_utc": "2026-12-11T06:11:44.521567+00:00",
+        "manifest_sha256": "41d6e9c37479b2a33a44212ca9c9d5b675fd556e0675e41c7921be111abf0de1",
+        "source_sha256": {
+          "speech.py": "14e6477645c83228c4d8ad381a81fff2ca0a62200d5e86216b9e0467b8a9cf76",
+          "orders.py": "57d2bd86ed4cc847353b02097103eb49a638145515fd3f531583256c09d103c4",
+          "menu.py": "7b992c2197f6cdac52ac3a1f60990fd34637c2eb5ef1b3b4ad7f945ac1d6686a",
+          "crf.py": "d850aec6a6609a809731d0a195ef3091f488f9c7b1a93b9ad505a9d317779e8b"
+        }
+      }
+    },
+    {
+      "run": "B1: small.en candidate regression",
+      "cohort": "Additional evaluation shard 1",
+      "evidence": {
+        "path": "artifacts/audio/shard1_small_menu.json",
+        "sha256": "23b0fde801e769b39de70fddbec5bc25ffaae31a2a7b64f0e21b52023dda173f"
+      },
+      "metrics": {
+        "examples": 79,
+        "word_error_rate": 0.3835294117647059,
+        "word_errors": 163,
+        "reference_words": 425,
+        "exact_transcript_accuracy": 0.3924050632911392,
+        "audio_seconds": 221.167,
+        "pipeline_seconds": 128.10633129093912,
+        "mean_pipeline_seconds": 1.6215991302650523,
+        "real_time_factor": 0.5792289595235235,
+        "clarification_rate": 0.569620253164557,
+        "reference_clarification_rate": 0.5822784810126582,
+        "asr_added_clarifications": 4,
+        "order_accuracy": null,
+        "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+        "manifest": "data/raw/doordash/shard-1/manifest.jsonl",
+        "backend": "crf",
+        "whisper_model": "small.en",
+        "menu_hints": true,
+        "evaluated_at_utc": "2026-12-11T06:17:57.808309+00:00",
+        "manifest_sha256": "41d6e9c37479b2a33a44212ca9c9d5b675fd556e0675e41c7921be111abf0de1",
+        "source_sha256": {
+          "speech.py": "0906ee82ec42ca4b6d2dc3dccf0bf5dc70198011cca9ab9bc87c59c13b9cea86",
+          "orders.py": "57d2bd86ed4cc847353b02097103eb49a638145515fd3f531583256c09d103c4",
+          "menu.py": "7b992c2197f6cdac52ac3a1f60990fd34637c2eb5ef1b3b4ad7f945ac1d6686a",
+          "crf.py": "d850aec6a6609a809731d0a195ef3091f488f9c7b1a93b9ad505a9d317779e8b"
+        }
+      }
+    }
+  ],
+  "current_configuration": {
+    "whisper_default": "large-v3-turbo",
+    "inference_device": "auto (CUDA when accessible, otherwise CPU)",
+    "crf_device": "CPU; CRFsuite has no CUDA backend",
+    "whisper_fine_tuning": "Historical base.en v4 best Transformers development WER 23.28%; weights retained. New turbo inference default is pretrained, not fine-tuned in this stage.",
+    "crf_candidate": "CRF v4: 99.37% exact labels and 99.90% entity F1; separate candidate",
+    "pipeline_check": "Same 111 saved transcripts: 4 ready orders, 40 missing-field-only orders, 66 interpretation-issue clips, 1 payment-only turn, and 40 clips with review notes. Complete-order accuracy remains unverified.",
+    "whisper_cuda_compute_type": "int8_float16",
+    "whisper_cpu_compute_type": "int8",
+    "vad_filter": false,
+    "conversation_handling": "Shared conservative span routing, cleaned-text retagging, menu queries, explicit missing-field replies and persistent --session JSON state; CRF/Whisper weights unchanged",
+    "order_notes": "Unresolved food requests and variants preserve spoken context for review. Serving and packaging notes are retained across replies.",
+    "turn_handling_check": "44/111 on Whisper output and 54/111 on reference text. Ready orders and specific clarification count as handled. Generic repeats are tracked separately."
+  },
+  "audio_cohorts": [
+    {
+      "shard": 0,
+      "manifest": "data/raw/doordash/manifest.jsonl",
+      "manifest_sha256": "708badb44641a0612b57cca00e466fb05dedb7d3ba13b1770b5fd69ca69192e4",
+      "examples": 69,
+      "tasks": 42,
+      "restaurants": 15
+    },
+    {
+      "shard": 1,
+      "manifest": "data/raw/doordash/shard-1/manifest.jsonl",
+      "manifest_sha256": "41d6e9c37479b2a33a44212ca9c9d5b675fd556e0675e41c7921be111abf0de1",
+      "examples": 79,
+      "tasks": 42,
+      "restaurants": 13
+    },
+    {
+      "shard": 2,
+      "manifest": "data/raw/doordash/shard-2/manifest.jsonl",
+      "manifest_sha256": "d7976673847d5cb3259dedaf5f552ec118503a2571d993af7e6508c809d47c98",
+      "examples": 75,
+      "tasks": 41,
+      "restaurants": 13
+    },
+    {
+      "shard": 3,
+      "manifest": "data/raw/doordash/shard-3/manifest.jsonl",
+      "manifest_sha256": "58eb58d9d1d0af2697b64cf07139e7997b19da6900b5a79400871d330c38941b",
+      "examples": 72,
+      "tasks": 41,
+      "restaurants": 14
+    },
+    {
+      "shard": 4,
+      "manifest": "data/raw/doordash/shard-4/manifest.jsonl",
+      "manifest_sha256": "fd1e17044ae6bef78a6e6a77d2aba3188af1609bf7d9eb312778ae9532e15848",
+      "examples": 72,
+      "tasks": 41,
+      "restaurants": 15
+    },
+    {
+      "shard": 5,
+      "manifest": "data/raw/doordash/shard-5/manifest.jsonl",
+      "manifest_sha256": "e248d83eb479f9d51c063cb99a4f192a59c17a5a4af8c02a3bb25c393e96ddc5",
+      "examples": 77,
+      "tasks": 41,
+      "restaurants": 13,
+      "role": "New task/audio-hash-disjoint pipeline check; no prior training or model-selection use before this comparison",
+      "scope": "Same source domain; no speaker/session independence guarantee; results now available to development"
+    }
+  ],
+  "cohort_checks": {
+    "overlapping_clip_ids": 0,
+    "overlapping_audio_hashes": 0,
+    "speaker_session_independence": "Not established; different shards can share restaurants and recording sessions."
+  },
+  "order_regression": {
+    "run": "Historical curated orders with implicit default sizes",
+    "cohort": "Hand-authored development fixtures",
+    "evidence": {
+      "path": "artifacts/crf/order_metrics.json",
+      "sha256": "b445f42e58edc424fe00734b182fad28dfa7e414f56e7e62aec63cc51ae3f004"
+    },
+    "metrics": {
+      "examples": 51,
+      "exact_order_accuracy": 1.0,
+      "clarification_rate": 0.0,
+      "evaluation_type": "hand-authored text development examples"
+    },
+    "contract": "v1 default-filled; superseded by missing_field_contract for current outputs"
+  },
+  "scope": "Text results and 46-clip Whisper scores are development measurements. The shard-5 pipeline comparison used new tasks and audio hashes, with speaker/session independence unestablished. No independently verified single-turn order labels exist for these audio clips.",
+  "whisper_fine_tuning_runs": [
+    {
+      "run": "Whisper base.en decoder LoRA, terminal GPU run",
+      "evidence": {
+        "path": "artifacts/whisper_finetuned/metrics.json",
+        "sha256": "953d03136eea3fde1148e848dc3ce4183a8f2f20ca0fb07613aec8c6e0c4dd1b"
+      },
+      "metrics": {
+        "pretrained": "openai/whisper-base.en",
+        "device": "cuda",
+        "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+        "evaluated_at_utc": "2026-12-11T06:38:52.426481+00:00",
+        "train_examples": 177,
+        "validation_examples": 46,
+        "epochs_requested": 3,
+        "steps": 69,
+        "seed": 42,
+        "learning_rate": 0.0001,
+        "lora_rank": 8,
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "baseline": {
+          "baseline_loss": 1.8990989923477173,
+          "baseline_model_preparation_time": 0.0035,
+          "baseline_wer": 0.2974137931034483,
+          "baseline_runtime": 14.7079,
+          "baseline_samples_per_second": 3.128,
+          "baseline_steps_per_second": 3.128
+        },
+        "fine_tuned": {
+          "tuned_loss": 1.770811676979065,
+          "tuned_model_preparation_time": 0.0035,
+          "tuned_wer": 0.2629310344827586,
+          "tuned_runtime": 13.5812,
+          "tuned_samples_per_second": 3.387,
+          "tuned_steps_per_second": 3.387,
+          "epoch": 3.0
+        },
+        "improved_validation_wer": true,
+        "scope": "Development WER without menu hints; not held-out test or complete-order accuracy",
+        "input_sha256": {
+          "train": "0c3762a26707afd966743bafa6752eefe31085a719143a7652ed027fb30f4ea2",
+          "validation": "459bde3c220c3f64c0aa06219e72cc9b0593a0ade54e58f4ccc2e63e3172c2a8"
+        }
+      },
+      "checkpoint_evidence": {
+        "path": "artifacts/whisper_finetuned/checkpoints/checkpoint-46/trainer_state.json",
+        "sha256": "31e104c2ff1673c3458e028004cede0fa52e5d7ea543bc0cf7559ac79525cfcc"
+      },
+      "best_checkpoint": "artifacts/whisper_finetuned/checkpoints/checkpoint-46",
+      "best_checkpoint_epoch": 2.0,
+      "validation_reference_words": 232,
+      "baseline_word_errors": 69,
+      "tuned_word_errors": 61,
+      "relative_wer_reduction": 0.11594202898550732,
+      "exports_present": [
+        "adapter",
+        "model",
+        "ctranslate2"
+      ],
+      "export_inference_verified": false,
+      "selection": "Improved development WER; exported pipeline and independent test remain unverified"
+    },
+    {
+      "run": "Whisper base.en decoder LoRA continuation v2",
+      "evidence": {
+        "path": "artifacts/whisper_v2/metrics.json",
+        "sha256": "2796ec20e4f0e0460b88da3de3a8952f8f7059c83efa374151aa29fe8fe5b3d7"
+      },
+      "metrics": {
+        "pretrained": "openai/whisper-base.en",
+        "device": "cuda",
+        "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+        "evaluated_at_utc": "2026-12-11T07:08:26.334473+00:00",
+        "train_examples": 321,
+        "validation_examples": 46,
+        "epochs_requested": 6,
+        "steps": 164,
+        "seed": 42,
+        "best_checkpoint": "artifacts/whisper_v2/checkpoints/checkpoint-82",
+        "learning_rate": 5e-05,
+        "lora_rank": 8,
+        "starting_adapter": "artifacts/whisper_finetuned/adapter",
+        "audio_augmentation": {
+          "gain": [
+            0.8,
+            1.2
+          ],
+          "noise_probability": 0.5,
+          "noise_snr_db": [
+            20,
+            30
+          ]
+        },
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "baseline": {
+          "baseline_loss": 1.770811676979065,
+          "baseline_model_preparation_time": 0.0037,
+          "baseline_wer": 0.2629310344827586,
+          "baseline_runtime": 15.0135,
+          "baseline_samples_per_second": 3.064,
+          "baseline_steps_per_second": 3.064
+        },
+        "fine_tuned": {
+          "tuned_loss": 1.5633658170700073,
+          "tuned_model_preparation_time": 0.0037,
+          "tuned_wer": 0.2413793103448276,
+          "tuned_runtime": 14.1757,
+          "tuned_samples_per_second": 3.245,
+          "tuned_steps_per_second": 3.245,
+          "epoch": 4.0
+        },
+        "improved_validation_wer": true,
+        "exported_selection": "fine_tuned",
+        "exported_wer": 0.2413793103448276,
+        "scope": "Development WER without menu hints; not held-out test or complete-order accuracy",
+        "input_sha256": {
+          "train": "a21c4a04513829bd5e0957e6987378bcf4fe42fcbb8bf073cbf0826ca9c3f564",
+          "validation": "459bde3c220c3f64c0aa06219e72cc9b0593a0ade54e58f4ccc2e63e3172c2a8"
+        }
+      },
+      "checkpoint_evidence": {
+        "path": "artifacts/whisper_v2/checkpoints/checkpoint-82/trainer_state.json",
+        "sha256": "0a2341011ac0178bff919d7e981cfd6d96f077ca4e5d0bc2c89ace27902a0622"
+      },
+      "best_checkpoint": "artifacts/whisper_v2/checkpoints/checkpoint-82",
+      "best_checkpoint_epoch": 2.0,
+      "completed_epochs": 4.0,
+      "validation_reference_words": 232,
+      "baseline_word_errors": 61,
+      "tuned_word_errors": 56,
+      "relative_wer_reduction": 0.08196721311475408,
+      "original_pretrained_relative_wer_reduction": 0.18840579710144922,
+      "verification": {
+        "validation_byte_identical_to_prior_run": true,
+        "split_hashes_match": true,
+        "training_validation_id_task_group_audio_hash_overlap": false
+      },
+      "exports_present": [
+        "adapter",
+        "model",
+        "ctranslate2"
+      ],
+      "export_inference_verified": false,
+      "selection": "Improved development WER and selected for export; default not replaced; independent final test pending"
+    },
+    {
+      "run": "Whisper base.en encoder/decoder LoRA continuation v3",
+      "evidence": {
+        "path": "artifacts/whisper_v3/metrics.json",
+        "sha256": "55a060a201ca92c1682ebb61e108cfec4b7e85b37e86802035f527cc4686084b"
+      },
+      "metrics": {
+        "pretrained": "openai/whisper-base.en",
+        "device": "cuda",
+        "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+        "evaluated_at_utc": "2026-12-11T07:27:10.259334+00:00",
+        "train_examples": 666,
+        "validation_examples": 46,
+        "original_train_examples": 321,
+        "additional_human_audio": {
+          "added_examples": 345,
+          "source_sha256": {
+            "data/raw/doordash/test-00000-of-00006.parquet": "7bf4ef674e65ebd827c82d41ca69f884911b5cb69601fab980b060f1fcbe8e43",
+            "data/raw/doordash/shard-1/test-00001-of-00006.parquet": "c3681dd978c8f22bb3a031f3f72fd3ca0ca9ad9fd84cf9d01baf95b3eecac6f8",
+            "data/raw/doordash/shard-2/test-00002-of-00006.parquet": "59310af70972aaf82f839db1f303aedc82fb42dbb0d5bb04b0550de5a31379fd",
+            "data/raw/doordash/shard-3/test-00003-of-00006.parquet": "5113375db73a36741e9086d353a4800091aec8436286e9c61b9ada995089a9dd",
+            "data/raw/doordash/shard-4/test-00004-of-00006.parquet": "40d64c2d51a432bba68923751aa1ad51f6702ea1c3e5f2866b3002345d009f4e"
+          },
+          "selection": "Human manifest turns, including corrections and restatements; no post-revision clips, unreliable timing, duplicates or validation tasks. Shard 5 excluded."
+        },
+        "encoder_layers_requested": 2,
+        "trainable_parameters": {
+          "encoder": 32768,
+          "decoder": 196608
+        },
+        "epochs_requested": 6,
+        "steps": 252,
+        "seed": 42,
+        "best_checkpoint": "artifacts/whisper_v3/checkpoints/checkpoint-84",
+        "learning_rate": 3e-05,
+        "lora_rank": 8,
+        "starting_adapter": "artifacts/whisper_v2/adapter",
+        "audio_augmentation": {
+          "gain": [
+            0.8,
+            1.2
+          ],
+          "noise_probability": 0.5,
+          "noise_snr_db": [
+            20,
+            30
+          ]
+        },
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "baseline": {
+          "baseline_loss": 1.5633658170700073,
+          "baseline_model_preparation_time": 0.0039,
+          "baseline_wer": 0.2413793103448276,
+          "baseline_runtime": 14.7633,
+          "baseline_samples_per_second": 3.116,
+          "baseline_steps_per_second": 3.116
+        },
+        "fine_tuned": {
+          "tuned_loss": 1.410215973854065,
+          "tuned_model_preparation_time": 0.0039,
+          "tuned_wer": 0.2413793103448276,
+          "tuned_runtime": 13.9666,
+          "tuned_samples_per_second": 3.294,
+          "tuned_steps_per_second": 3.294
+        },
+        "improved_validation_wer": false,
+        "exported_selection": "initial_adapter",
+        "exported_wer": 0.2413793103448276,
+        "exported_predictions": "baseline_predictions.jsonl",
+        "scope": "Development WER without menu hints; not held-out test or complete-order accuracy",
+        "input_sha256": {
+          "train": "546383022e8a361b8ce68e792de010abb12877f5345195bc79de4e1db14948a6",
+          "validation": "459bde3c220c3f64c0aa06219e72cc9b0593a0ade54e58f4ccc2e63e3172c2a8"
+        },
+        "input_manifests": {
+          "train": "artifacts/whisper_v3/data/train.jsonl",
+          "validation": "data/processed/audio_v2/validation.jsonl"
+        }
+      },
+      "checkpoint_evidence": {
+        "path": "artifacts/whisper_v3/checkpoints/checkpoint-84/trainer_state.json",
+        "sha256": "8c3007820f96a26a6180f36661823374e4302857926205df247c8b864d6dc60e"
+      },
+      "best_checkpoint_epoch": 1.0,
+      "prediction_evidence": {
+        "baseline": {
+          "path": "artifacts/whisper_v3/baseline_predictions.jsonl",
+          "sha256": "83b4a70ebd44738b7697fd98862510968dbaab1118b84df1bb9f5663662672f5"
+        },
+        "tuned": {
+          "path": "artifacts/whisper_v3/tuned_predictions.jsonl",
+          "sha256": "bab093f105ac04a7d150883940e7d463fa6820ee15862e559981ef3d208eca33"
+        }
+      },
+      "validation_reference_words": 232,
+      "baseline_word_errors": 56,
+      "tuned_word_errors": 56,
+      "baseline_exact_transcripts": 21,
+      "tuned_exact_transcripts": 21,
+      "clips_with_fewer_errors": 3,
+      "clips_with_more_errors": 2,
+      "relative_wer_reduction": 0,
+      "verification": {
+        "saved_prediction_word_counts_match": true,
+        "split_hashes_match": true,
+        "validation_unchanged": true,
+        "no_split_id_task_group_audio_hash_overlap": true,
+        "exported_adapter_equals_initial_tensorwise": true,
+        "v2_decoder_weights_preserved": true,
+        "new_encoder_lora_B_weights_zero": true
+      },
+      "exports_present": [
+        "adapter",
+        "model",
+        "ctranslate2"
+      ],
+      "export_inference_verified": false,
+      "selection": "Trained candidate tied development WER; export restored initial adapter. V2 remains best measured Whisper model."
+    },
+    {
+      "run": "Whisper base.en menu-word-weighted encoder/decoder LoRA v4",
+      "evidence": {
+        "path": "artifacts/whisper_v4/metrics.json",
+        "sha256": "e8c9408e8d134638d1fd6c5a6ddf97fc3582f35d843aca92a78cfafa314c466b"
+      },
+      "metrics": {
+        "pretrained": "openai/whisper-base.en",
+        "device": "cuda",
+        "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+        "evaluated_at_utc": "2026-12-11T07:54:40.603062+00:00",
+        "train_examples": 666,
+        "validation_examples": 46,
+        "original_train_examples": 666,
+        "additional_human_audio": null,
+        "encoder_layers_requested": 2,
+        "trainable_parameters": {
+          "encoder": 32768,
+          "decoder": 196608
+        },
+        "epochs_requested": 6,
+        "steps": 504,
+        "seed": 42,
+        "best_checkpoint": "artifacts/whisper_v4/checkpoints/checkpoint-336",
+        "learning_rate": 1e-05,
+        "lora_rank": 8,
+        "food_token_weight": 2.0,
+        "weighted_training_tokens": 2125,
+        "validation_loss_weighted": false,
+        "starting_adapter": "artifacts/whisper_v2/adapter",
+        "audio_augmentation": {
+          "gain": [
+            0.8,
+            1.2
+          ],
+          "noise_probability": 0.5,
+          "noise_snr_db": [
+            20,
+            30
+          ]
+        },
+        "batch_size": 1,
+        "gradient_accumulation": 8,
+        "baseline": {
+          "baseline_loss": 1.5633658170700073,
+          "baseline_model_preparation_time": 0.0038,
+          "baseline_wer": 0.2413793103448276,
+          "baseline_runtime": 14.6405,
+          "baseline_samples_per_second": 3.142,
+          "baseline_steps_per_second": 3.142
+        },
+        "fine_tuned": {
+          "tuned_loss": 1.3627206087112427,
+          "tuned_model_preparation_time": 0.0038,
+          "tuned_wer": 0.23275862068965517,
+          "tuned_runtime": 14.007,
+          "tuned_samples_per_second": 3.284,
+          "tuned_steps_per_second": 3.284
+        },
+        "improved_validation_wer": true,
+        "exported_selection": "fine_tuned",
+        "exported_wer": 0.23275862068965517,
+        "exported_predictions": "tuned_predictions.jsonl",
+        "scope": "Development WER without menu hints; not held-out test or complete-order accuracy",
+        "input_sha256": {
+          "train": "546383022e8a361b8ce68e792de010abb12877f5345195bc79de4e1db14948a6",
+          "validation": "459bde3c220c3f64c0aa06219e72cc9b0593a0ade54e58f4ccc2e63e3172c2a8"
+        },
+        "input_manifests": {
+          "train": "artifacts/whisper_v3/data/train.jsonl",
+          "validation": "data/processed/audio_v2/validation.jsonl"
+        }
+      },
+      "checkpoint_evidence": {
+        "path": "artifacts/whisper_v4/checkpoints/checkpoint-336/trainer_state.json",
+        "sha256": "0d406ca0e2f492742b5ae89ffcb91f3810d288b20dbee973c59698c936d36553"
+      },
+      "best_checkpoint_epoch": 4.0,
+      "completed_epochs": 6,
+      "prediction_evidence": {
+        "baseline": {
+          "path": "artifacts/whisper_v4/baseline_predictions.jsonl",
+          "sha256": "83b4a70ebd44738b7697fd98862510968dbaab1118b84df1bb9f5663662672f5"
+        },
+        "tuned": {
+          "path": "artifacts/whisper_v4/tuned_predictions.jsonl",
+          "sha256": "ef640738f17196ec931adb88e797654d42b3e9b4f1660188f775fc131f60f8f5"
+        }
+      },
+      "validation_reference_words": 232,
+      "baseline_word_errors": 56,
+      "tuned_word_errors": 54,
+      "baseline_exact_transcripts": 21,
+      "tuned_exact_transcripts": 21,
+      "clips_with_fewer_errors": 4,
+      "clips_with_more_errors": 1,
+      "relative_wer_reduction": 0.03571428571428581,
+      "verification": {
+        "saved_prediction_word_counts_match": true,
+        "split_hashes_match": true,
+        "validation_unchanged": true,
+        "no_split_id_task_group_audio_hash_overlap": true,
+        "export_matches_selected_checkpoint_tensorwise": true,
+        "export_differs_from_initial_adapter": true,
+        "legacy_forced_decoder_ids_cleared_from_export_configs": true
+      },
+      "exports_present": [
+        "adapter",
+        "model",
+        "ctranslate2"
+      ],
+      "export_inference_verified": false,
+      "selection": "Improved development WER and selected for export; exact transcript count unchanged; independent final test pending"
+    }
+  ],
+  "pending_experiments": {},
+  "completed_experiments": {
+    "crf_v4": {
+      "status": "completed in user terminal; metrics recorded in run history",
+      "training_source_examples": 27350,
+      "augmented_examples": 7021,
+      "distinct_fit_sequences": 34371,
+      "feature_version": 4,
+      "changes": [
+        "Training-only style polarity contrasts and filler insertion",
+        "NOT_STYLE rare-field weighting",
+        "Phrase-polarity and filler-skipping features"
+      ],
+      "frozen_text_splits_changed": false,
+      "validation_transcripts_excluded_from_augmentation": true,
+      "candidate_output": "artifacts/crf_v4"
+    },
+    "whisper_v2": {
+      "status": "completed in user terminal; metrics recorded in run history",
+      "starting_adapter": "artifacts/whisper_finetuned/adapter",
+      "keep_validation": "data/processed/audio/validation.jsonl",
+      "validation_examples": 46,
+      "additional_audio_shards": [
+        3,
+        4
+      ],
+      "learning_rate": 5e-05,
+      "epochs_requested": 6,
+      "early_stopping_patience": 2,
+      "gain_range": [
+        0.8,
+        1.2
+      ],
+      "noise_probability": 0.5,
+      "noise_snr_db": [
+        20,
+        30
+      ],
+      "validation_augmented": false,
+      "export_policy": "Keep starting adapter unless new best development WER is strictly lower",
+      "candidate_output": "artifacts/whisper_v2"
+    },
+    "whisper_v3": {
+      "status": "completed in user terminal; WER unchanged, trained candidate not selected",
+      "starting_adapter": "artifacts/whisper_v2/adapter",
+      "source_training_manifest": "data/processed/audio_v2/train.jsonl",
+      "validation_manifest": "data/processed/audio_v2/validation.jsonl",
+      "original_train_examples": 321,
+      "additional_human_examples": 345,
+      "expanded_train_examples": 666,
+      "validation_examples": 46,
+      "source_shards": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "shard_5_used": false,
+      "selection": "Human manifest turns; exclude post-revision variants, unreliable timing, duplicates and validation tasks",
+      "learning_rate": 3e-05,
+      "epochs_requested": 6,
+      "encoder_adapter_layers_requested": 2,
+      "audio_augmentation": "Existing training-only gain and 20\u201330 dB noise",
+      "checks": {
+        "pinned_shard_hashes_match": true,
+        "no_split_id_task_group_audio_hash_overlap": true,
+        "validation_unchanged": true,
+        "maximum_label_tokens": 39,
+        "automated_tests_passed": 19,
+        "tiny_cpu_adapter_extension_weights_logits_gradients_reload": "passed"
+      },
+      "prediction_outputs": [
+        "baseline_predictions.jsonl",
+        "tuned_predictions.jsonl"
+      ],
+      "export_policy": "Keep starting adapter unless best new development WER is strictly lower",
+      "candidate_output": "artifacts/whisper_v3",
+      "scope": "Development experiment; full GPU training, memory fit and WER improvement unverified"
+    },
+    "whisper_v4": {
+      "status": "completed in user terminal; WER 24.14% to 23.28%, trained checkpoint selected",
+      "starting_adapter": "artifacts/whisper_v2/adapter",
+      "baseline_development_wer": 0.2413793103448276,
+      "training_manifest": "artifacts/whisper_v3/data/train.jsonl",
+      "validation_manifest": "data/processed/audio_v2/validation.jsonl",
+      "train_examples": 666,
+      "validation_examples": 46,
+      "learning_rate": 1e-05,
+      "epochs_requested": 6,
+      "encoder_adapter_layers_requested": 2,
+      "food_target_weight": 2.0,
+      "weighting_source": "Words in each training clip menu, sizes, customizations and aliases; excludes generic function words",
+      "examples_with_weighted_targets": 631,
+      "weighted_training_tokens": 2125,
+      "total_target_tokens": 6959,
+      "validation_loss_and_wer_weighted": false,
+      "warning_fixes": [
+        "Batched tokenization and direct tensor target padding",
+        "Clear forced_decoder_ids in both model and generation configurations; handle English-only generation"
+      ],
+      "checks": {
+        "automated_tests_passed": 20,
+        "weighted_target_alignment_audit": "passed"
+      },
+      "candidate_output": "artifacts/whisper_v4",
+      "export_policy": "Keep starting adapter unless best new development WER is strictly lower"
+    },
+    "repetition_recovery": {
+      "status": "Included in completed recorded-audio comparisons; isolated causal effect not measured",
+      "trigger": "Four or more consecutive content-word or multiword repeats with menu hints; hesitation words excluded",
+      "action": "retry once without hints; accept only nonempty output with a lower repetition score"
+    }
+  },
+  "pipeline_runs": [
+    {
+      "run": "Full pipeline: Whisper v2 + CRF v4, new shard 5",
+      "evidence": {
+        "path": "artifacts/audio/pipeline_v2_shard5.json",
+        "sha256": "910787733957a6d155e6cd856f2694b82544c4ebf5586856b0542a95c4219fce"
+      },
+      "summary_evidence": {
+        "path": "artifacts/audio/pipeline_shard5_summary.json",
+        "sha256": "1ca22a093ee219e315a7b46cd7850a3baa7899c014b7f8c7492b19920eed25d2"
+      },
+      "metrics_and_diagnostics": {
+        "examples": 77,
+        "word_error_rate": 0.3295194508009153,
+        "word_errors": 144,
+        "reference_words": 437,
+        "exact_transcript_accuracy": 0.2597402597402597,
+        "audio_seconds": 233.082,
+        "pipeline_seconds": 10.180674318951787,
+        "mean_pipeline_seconds": 0.13221654959677645,
+        "real_time_factor": 0.04367850936130541,
+        "clarification_rate": 0.6103896103896104,
+        "reference_clarification_rate": 0.5454545454545454,
+        "asr_added_clarifications": 10,
+        "order_accuracy": null,
+        "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+        "manifest": "/home/shadow/Desktop/school/cs441/proj/voice-ordering-with-custom-menus/artifacts/audio/pipeline_shard5_manifest.jsonl",
+        "backend": "crf",
+        "whisper_model": "artifacts/whisper_v2/ctranslate2",
+        "menu_hints": true,
+        "evaluated_at_utc": "2026-12-11T08:00:38.906203+00:00",
+        "manifest_sha256": "ca8e44df055c652b27f14cbc7c20f60e9f620f9c631f4b02eebaf30b6378458d",
+        "source_sha256": {
+          "speech.py": "b9476a4e1ab285a1d4bac598f27a8b11fb67d5ec8e52cc7d79918350f2360bdf",
+          "orders.py": "57d2bd86ed4cc847353b02097103eb49a638145515fd3f531583256c09d103c4",
+          "menu.py": "7b992c2197f6cdac52ac3a1f60990fd34637c2eb5ef1b3b4ad7f945ac1d6686a",
+          "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7"
+        },
+        "exact_transcripts": 20,
+        "parsed_without_clarification": 30,
+        "reference_parsed_without_clarification": 35,
+        "parser_agreement_on_clear_references": 25,
+        "changed_orders_despite_no_clarification": 0,
+        "issue_clip_counts": {
+          "orphan_modifier": 3,
+          "unknown_item": 9,
+          "unsupported_size": 2,
+          "no_items_recognized": 14,
+          "unrecognized_text": 16,
+          "unsupported_customization": 3,
+          "ambiguous_item": 12,
+          "incomplete_correction": 1,
+          "invalid_quantity": 2,
+          "ambiguous_repeated_item": 1,
+          "incomplete_customization": 1
+        },
+        "reference_issue_clip_counts": {
+          "orphan_modifier": 1,
+          "unknown_item": 8,
+          "unsupported_size": 2,
+          "no_items_recognized": 10,
+          "unrecognized_text": 18,
+          "unsupported_customization": 4,
+          "incomplete_correction": 1,
+          "ambiguous_item": 12,
+          "ambiguous_correction": 1,
+          "unsupported_style": 1
+        },
+        "repetition_retries": 0,
+        "device": [
+          "cuda"
+        ],
+        "median_pipeline_seconds": 0.11981797000044025,
+        "p95_pipeline_seconds": 0.15970779201597907,
+        "agreement_scope": "Diagnostic agreement with the same parser on reference text, restricted to reference parses without clarification. Not human-verified order accuracy.",
+        "model_sha256": "59b8fb2c23454a93e1c06f241da75d8e026f5682b43682947a7489d64ca91c02",
+        "crf_model_sha256": "dd93d85993fa7bae463b37903d4bfdd491b576ae81d8dd27b20f07c1e3d2aa19",
+        "crf_features_sha256": "57313fd69e5a044feb6b2422aca2dd32b9b6e69bb22c8d04ea29948376a55c29",
+        "compute_type": "float16",
+        "verification": "Recomputed word edits match; all recording IDs and CUDA outputs verified; same source hashes and same dataset for both runs"
+      },
+      "cohort": {
+        "source_manifest": "data/raw/doordash/shard-5/manifest.jsonl",
+        "source_manifest_sha256": "e248d83eb479f9d51c063cb99a4f192a59c17a5a4af8c02a3bb25c393e96ddc5",
+        "evaluation_manifest": "artifacts/audio/pipeline_shard5_manifest.jsonl",
+        "evaluation_manifest_sha256": "ca8e44df055c652b27f14cbc7c20f60e9f620f9c631f4b02eebaf30b6378458d",
+        "examples": 77,
+        "tasks": 41,
+        "restaurants": 13,
+        "excluded_overlaps": [],
+        "training_examples_checked": 666,
+        "development_examples_checked": 46,
+        "scope": "New task-disjoint and audio-hash-disjoint main recordings from shard 5; speaker/session independence is not established. No single-turn gold carts are available."
+      },
+      "configuration": {
+        "whisper_device": "cuda",
+        "whisper_compute_type": "float16",
+        "crf_device": "cpu",
+        "crf_model": "artifacts/crf_v4/model.crfsuite",
+        "menu_hints": true,
+        "beam_size": 5,
+        "vad": true,
+        "condition_on_previous_text": false
+      },
+      "accuracy_limit": "No human-verified single-turn gold carts; parser agreement and clarification rate are diagnostics, not complete-order accuracy"
+    },
+    {
+      "run": "Full pipeline: Whisper v4 + CRF v4, new shard 5",
+      "evidence": {
+        "path": "artifacts/audio/pipeline_v4_shard5.json",
+        "sha256": "aec8d1fad8fe497ece1628122505cf21c142e144514c3cfa11acd9ccf38c5476"
+      },
+      "summary_evidence": {
+        "path": "artifacts/audio/pipeline_shard5_summary.json",
+        "sha256": "1ca22a093ee219e315a7b46cd7850a3baa7899c014b7f8c7492b19920eed25d2"
+      },
+      "metrics_and_diagnostics": {
+        "examples": 77,
+        "word_error_rate": 0.32494279176201374,
+        "word_errors": 142,
+        "reference_words": 437,
+        "exact_transcript_accuracy": 0.2857142857142857,
+        "audio_seconds": 233.082,
+        "pipeline_seconds": 9.888379516109126,
+        "mean_pipeline_seconds": 0.1284205131962224,
+        "real_time_factor": 0.04242446656588293,
+        "clarification_rate": 0.6493506493506493,
+        "reference_clarification_rate": 0.5454545454545454,
+        "asr_added_clarifications": 12,
+        "order_accuracy": null,
+        "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+        "manifest": "/home/shadow/Desktop/school/cs441/proj/voice-ordering-with-custom-menus/artifacts/audio/pipeline_shard5_manifest.jsonl",
+        "backend": "crf",
+        "whisper_model": "artifacts/whisper_v4/ctranslate2",
+        "menu_hints": true,
+        "evaluated_at_utc": "2026-12-11T08:00:50.065581+00:00",
+        "manifest_sha256": "ca8e44df055c652b27f14cbc7c20f60e9f620f9c631f4b02eebaf30b6378458d",
+        "source_sha256": {
+          "speech.py": "b9476a4e1ab285a1d4bac598f27a8b11fb67d5ec8e52cc7d79918350f2360bdf",
+          "orders.py": "57d2bd86ed4cc847353b02097103eb49a638145515fd3f531583256c09d103c4",
+          "menu.py": "7b992c2197f6cdac52ac3a1f60990fd34637c2eb5ef1b3b4ad7f945ac1d6686a",
+          "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7"
+        },
+        "exact_transcripts": 22,
+        "parsed_without_clarification": 27,
+        "reference_parsed_without_clarification": 35,
+        "parser_agreement_on_clear_references": 23,
+        "changed_orders_despite_no_clarification": 0,
+        "issue_clip_counts": {
+          "orphan_modifier": 3,
+          "unknown_item": 8,
+          "unsupported_size": 2,
+          "no_items_recognized": 16,
+          "unrecognized_text": 14,
+          "unsupported_customization": 3,
+          "ambiguous_item": 12,
+          "incomplete_correction": 1,
+          "invalid_quantity": 2,
+          "ambiguous_repeated_item": 2
+        },
+        "reference_issue_clip_counts": {
+          "orphan_modifier": 1,
+          "unknown_item": 8,
+          "unsupported_size": 2,
+          "no_items_recognized": 10,
+          "unrecognized_text": 18,
+          "unsupported_customization": 4,
+          "incomplete_correction": 1,
+          "ambiguous_item": 12,
+          "ambiguous_correction": 1,
+          "unsupported_style": 1
+        },
+        "repetition_retries": 0,
+        "device": [
+          "cuda"
+        ],
+        "median_pipeline_seconds": 0.11978691499098204,
+        "p95_pipeline_seconds": 0.1559613950084895,
+        "agreement_scope": "Diagnostic agreement with the same parser on reference text, restricted to reference parses without clarification. Not human-verified order accuracy.",
+        "model_sha256": "9da457f248eb4b7234fd9d2c27aee0db960f3406755a3e76c9fe21e88dab23ca",
+        "crf_model_sha256": "dd93d85993fa7bae463b37903d4bfdd491b576ae81d8dd27b20f07c1e3d2aa19",
+        "crf_features_sha256": "57313fd69e5a044feb6b2422aca2dd32b9b6e69bb22c8d04ea29948376a55c29",
+        "compute_type": "float16",
+        "verification": "Recomputed word edits match; all recording IDs and CUDA outputs verified; same source hashes and same dataset for both runs"
+      },
+      "cohort": {
+        "source_manifest": "data/raw/doordash/shard-5/manifest.jsonl",
+        "source_manifest_sha256": "e248d83eb479f9d51c063cb99a4f192a59c17a5a4af8c02a3bb25c393e96ddc5",
+        "evaluation_manifest": "artifacts/audio/pipeline_shard5_manifest.jsonl",
+        "evaluation_manifest_sha256": "ca8e44df055c652b27f14cbc7c20f60e9f620f9c631f4b02eebaf30b6378458d",
+        "examples": 77,
+        "tasks": 41,
+        "restaurants": 13,
+        "excluded_overlaps": [],
+        "training_examples_checked": 666,
+        "development_examples_checked": 46,
+        "scope": "New task-disjoint and audio-hash-disjoint main recordings from shard 5; speaker/session independence is not established. No single-turn gold carts are available."
+      },
+      "configuration": {
+        "whisper_device": "cuda",
+        "whisper_compute_type": "float16",
+        "crf_device": "cpu",
+        "crf_model": "artifacts/crf_v4/model.crfsuite",
+        "menu_hints": true,
+        "beam_size": 5,
+        "vad": true,
+        "condition_on_previous_text": false
+      },
+      "accuracy_limit": "No human-verified single-turn gold carts; parser agreement and clarification rate are diagnostics, not complete-order accuracy"
+    }
+  ],
+  "food_domain_runs": [
+    {
+      "evidence": {
+        "path": "artifacts/audio/food_metadata_base_v4_vad.json",
+        "sha256": "a21bf3ec1fbde1a518907bf37856deb6d48a8d975b764bf3657df18ec2c9f9f0"
+      },
+      "examples": 111,
+      "word_error_rate": 0.4686411149825784,
+      "word_errors": 807,
+      "reference_words": 1722,
+      "exact_transcript_accuracy": 0.1981981981981982,
+      "audio_seconds": 1105.2435,
+      "pipeline_seconds": 19.80765815876657,
+      "mean_pipeline_seconds": 0.17844737079969883,
+      "real_time_factor": 0.017921533271868663,
+      "clarification_rate": 0.9819819819819819,
+      "reference_clarification_rate": 0.972972972972973,
+      "asr_added_clarifications": 1,
+      "missing_required_field_clips": 47,
+      "interpretation_issue_clips": 82,
+      "order_accuracy": null,
+      "scope": "Food-domain audio pipeline check; source context/payment turns are retained. No human-labeled single-turn carts supplied; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "manifest": "data/processed/food_audio_test.jsonl",
+      "backend": "crf",
+      "whisper_model": "artifacts/whisper_v4/ctranslate2",
+      "menu_hints": true,
+      "vad_filter": true,
+      "compute_type": "float16",
+      "device": "cuda",
+      "evaluated_at_utc": "2026-12-11T11:47:01.283004+00:00",
+      "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+      "source_sha256": {
+        "speech.py": "78901cf865be91d575b2dd32015772e817b1e27e16b88160eeee5030e341714b",
+        "orders.py": "b9e7ce04795cc05130ed8c31a188a3f05dce40d1e41c25482101b5073615d16e",
+        "menu.py": "0d14b74529c12923a2f9b425997dc4ea2503d0f65fdbca44597964810b6ff52d",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "__main__.py": "cec98842e2b4b58271376738c59eeecafce1fe2d2c60ae91391f36115cb67e45",
+        "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38"
+      },
+      "menu_set_sha256": "30ebd41806e8bd8dbe5cc163970e1aa36ccc6bea7127d127a990effa5449d78e"
+    },
+    {
+      "evidence": {
+        "path": "artifacts/audio/food_metadata_base_v4.json",
+        "sha256": "039a24eb348cd22e8e8498f1f8d17c3db26e78165edeb6ddca4ac13a3e6d90c4"
+      },
+      "examples": 111,
+      "word_error_rate": 0.35830429732868757,
+      "word_errors": 617,
+      "reference_words": 1722,
+      "exact_transcript_accuracy": 0.2072072072072072,
+      "audio_seconds": 1105.2435,
+      "pipeline_seconds": 21.23162124012015,
+      "mean_pipeline_seconds": 0.19127586702810945,
+      "real_time_factor": 0.01920990373625373,
+      "clarification_rate": 0.9819819819819819,
+      "reference_clarification_rate": 0.972972972972973,
+      "asr_added_clarifications": 1,
+      "missing_required_field_clips": 49,
+      "interpretation_issue_clips": 82,
+      "order_accuracy": null,
+      "scope": "Food-domain audio pipeline check; source context/payment turns are retained. No human-labeled single-turn carts supplied; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "manifest": "data/processed/food_audio_test.jsonl",
+      "backend": "crf",
+      "whisper_model": "artifacts/whisper_v4/ctranslate2",
+      "menu_hints": true,
+      "vad_filter": false,
+      "compute_type": "float16",
+      "device": "cuda",
+      "evaluated_at_utc": "2026-12-11T11:47:24.117237+00:00",
+      "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+      "source_sha256": {
+        "speech.py": "78901cf865be91d575b2dd32015772e817b1e27e16b88160eeee5030e341714b",
+        "orders.py": "b9e7ce04795cc05130ed8c31a188a3f05dce40d1e41c25482101b5073615d16e",
+        "menu.py": "0d14b74529c12923a2f9b425997dc4ea2503d0f65fdbca44597964810b6ff52d",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "__main__.py": "cec98842e2b4b58271376738c59eeecafce1fe2d2c60ae91391f36115cb67e45",
+        "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38"
+      },
+      "menu_set_sha256": "30ebd41806e8bd8dbe5cc163970e1aa36ccc6bea7127d127a990effa5449d78e"
+    },
+    {
+      "evidence": {
+        "path": "artifacts/audio/food_metadata_small.json",
+        "sha256": "c575512963bca6e7966fac836db12fe40e7aa053888ebb26e36767c0d828e567"
+      },
+      "examples": 111,
+      "word_error_rate": 0.28164924506387923,
+      "word_errors": 485,
+      "reference_words": 1722,
+      "exact_transcript_accuracy": 0.24324324324324326,
+      "audio_seconds": 1105.2435,
+      "pipeline_seconds": 44.86159120398224,
+      "mean_pipeline_seconds": 0.40415847931515536,
+      "real_time_factor": 0.04058978062660603,
+      "clarification_rate": 0.972972972972973,
+      "reference_clarification_rate": 0.972972972972973,
+      "asr_added_clarifications": 1,
+      "missing_required_field_clips": 55,
+      "interpretation_issue_clips": 76,
+      "order_accuracy": null,
+      "scope": "Food-domain audio pipeline check; source context/payment turns are retained. No human-labeled single-turn carts supplied; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "manifest": "data/processed/food_audio_test.jsonl",
+      "backend": "crf",
+      "whisper_model": "small.en",
+      "menu_hints": true,
+      "vad_filter": false,
+      "compute_type": "float16",
+      "device": "cuda",
+      "evaluated_at_utc": "2026-12-11T11:48:10.853509+00:00",
+      "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+      "source_sha256": {
+        "speech.py": "78901cf865be91d575b2dd32015772e817b1e27e16b88160eeee5030e341714b",
+        "orders.py": "b9e7ce04795cc05130ed8c31a188a3f05dce40d1e41c25482101b5073615d16e",
+        "menu.py": "0d14b74529c12923a2f9b425997dc4ea2503d0f65fdbca44597964810b6ff52d",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "__main__.py": "cec98842e2b4b58271376738c59eeecafce1fe2d2c60ae91391f36115cb67e45",
+        "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38"
+      },
+      "menu_set_sha256": "30ebd41806e8bd8dbe5cc163970e1aa36ccc6bea7127d127a990effa5449d78e"
+    },
+    {
+      "evidence": {
+        "path": "artifacts/audio/food_metadata_turbo.json",
+        "sha256": "1d71f2098761eca398ca5ceef5422472c43933f949d208beb5a6d294b4a0e868"
+      },
+      "examples": 111,
+      "word_error_rate": 0.1753774680603949,
+      "word_errors": 302,
+      "reference_words": 1722,
+      "exact_transcript_accuracy": 0.34234234234234234,
+      "audio_seconds": 1105.2435,
+      "pipeline_seconds": 74.90046830006759,
+      "mean_pipeline_seconds": 0.6747789936943026,
+      "real_time_factor": 0.06776829567427231,
+      "clarification_rate": 0.9819819819819819,
+      "reference_clarification_rate": 0.972972972972973,
+      "asr_added_clarifications": 1,
+      "missing_required_field_clips": 48,
+      "interpretation_issue_clips": 83,
+      "order_accuracy": null,
+      "scope": "Food-domain audio pipeline check; source context/payment turns are retained. No human-labeled single-turn carts supplied; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "manifest": "data/processed/food_audio_test.jsonl",
+      "backend": "crf",
+      "whisper_model": "large-v3-turbo",
+      "menu_hints": true,
+      "vad_filter": false,
+      "compute_type": "int8_float16",
+      "device": "cuda",
+      "evaluated_at_utc": "2026-12-11T11:49:28.620725+00:00",
+      "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+      "source_sha256": {
+        "speech.py": "78901cf865be91d575b2dd32015772e817b1e27e16b88160eeee5030e341714b",
+        "orders.py": "b9e7ce04795cc05130ed8c31a188a3f05dce40d1e41c25482101b5073615d16e",
+        "menu.py": "0d14b74529c12923a2f9b425997dc4ea2503d0f65fdbca44597964810b6ff52d",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "__main__.py": "cec98842e2b4b58271376738c59eeecafce1fe2d2c60ae91391f36115cb67e45",
+        "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38"
+      },
+      "menu_set_sha256": "30ebd41806e8bd8dbe5cc163970e1aa36ccc6bea7127d127a990effa5449d78e"
+    }
+  ],
+  "whisper_export_dev46_checks": [
+    {
+      "evidence": {
+        "path": "artifacts/audio/food_config_base_v4_dev46.json",
+        "sha256": "b49b4857ffacdc3201a459582f332da9258202e9330ceddf6aaeb9314a8ec975"
+      },
+      "examples": 46,
+      "word_error_rate": 0.2801724137931034,
+      "word_errors": 65,
+      "reference_words": 232,
+      "exact_transcript_accuracy": 0.41304347826086957,
+      "audio_seconds": 125.781,
+      "pipeline_seconds": 6.747967919916846,
+      "mean_pipeline_seconds": 0.146694954780801,
+      "real_time_factor": 0.053648547236202965,
+      "clarification_rate": 0.5434782608695652,
+      "reference_clarification_rate": 0.5,
+      "asr_added_clarifications": 4,
+      "missing_required_field_clips": 0,
+      "interpretation_issue_clips": 25,
+      "order_accuracy": null,
+      "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "manifest": "data/processed/audio_v2/validation.jsonl",
+      "backend": "crf",
+      "whisper_model": "artifacts/whisper_v4/ctranslate2",
+      "menu_hints": true,
+      "vad_filter": false,
+      "evaluated_at_utc": "2026-12-11T11:44:05.980912+00:00",
+      "manifest_sha256": "459bde3c220c3f64c0aa06219e72cc9b0593a0ade54e58f4ccc2e63e3172c2a8",
+      "source_sha256": {
+        "speech.py": "43bd788f974f862609c4c3f2c2ac79fdd15e67d21702ec9796974d7d36aa53dc",
+        "orders.py": "b9e7ce04795cc05130ed8c31a188a3f05dce40d1e41c25482101b5073615d16e",
+        "menu.py": "0d14b74529c12923a2f9b425997dc4ea2503d0f65fdbca44597964810b6ff52d",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7"
+      },
+      "menu_set_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "evidence": {
+        "path": "artifacts/audio/food_config_turbo_dev46.json",
+        "sha256": "60be3979dc3416031c9b218a7848c76f39f7207fd1a566a141952294eb728ef3"
+      },
+      "examples": 46,
+      "word_error_rate": 0.17672413793103448,
+      "word_errors": 41,
+      "reference_words": 232,
+      "exact_transcript_accuracy": 0.5434782608695652,
+      "audio_seconds": 125.781,
+      "pipeline_seconds": 23.94376858905889,
+      "mean_pipeline_seconds": 0.520516708457802,
+      "real_time_factor": 0.1903607745928152,
+      "clarification_rate": 0.5652173913043478,
+      "reference_clarification_rate": 0.5,
+      "asr_added_clarifications": 5,
+      "missing_required_field_clips": 0,
+      "interpretation_issue_clips": 26,
+      "order_accuracy": null,
+      "scope": "Single-turn audio pipeline check. Source carts require multi-turn dialogue; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "manifest": "data/processed/audio_v2/validation.jsonl",
+      "backend": "crf",
+      "whisper_model": "large-v3-turbo",
+      "menu_hints": true,
+      "vad_filter": false,
+      "evaluated_at_utc": "2026-12-11T11:44:31.110138+00:00",
+      "manifest_sha256": "459bde3c220c3f64c0aa06219e72cc9b0593a0ade54e58f4ccc2e63e3172c2a8",
+      "source_sha256": {
+        "speech.py": "43bd788f974f862609c4c3f2c2ac79fdd15e67d21702ec9796974d7d36aa53dc",
+        "orders.py": "b9e7ce04795cc05130ed8c31a188a3f05dce40d1e41c25482101b5073615d16e",
+        "menu.py": "0d14b74529c12923a2f9b425997dc4ea2503d0f65fdbca44597964810b6ff52d",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7"
+      },
+      "menu_set_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ],
+  "food_audio_scope": {
+    "policy": "food-domain-v1",
+    "selection": "Reference food/restaurant cues and source metadata only; no ASR outputs, parser scores, or vocabulary coverage filter",
+    "source_examples": 111,
+    "selected": 111,
+    "review_or_excluded": 0,
+    "reasons": {
+      "food domain": 111
+    },
+    "categories": {
+      "burgers": 9,
+      "desserts": 6,
+      "italian": 9,
+      "sandwiches": 7,
+      "grill": 23,
+      "breakfast": 11,
+      "coffee": 7,
+      "asian": 15,
+      "salads": 4,
+      "tacos": 15,
+      "pizza": 4,
+      "indian": 8,
+      "sides": 12,
+      "drinks": 7
+    },
+    "excluded_manifests": {
+      "artifacts/whisper_v3/data/train.jsonl": "546383022e8a361b8ce68e792de010abb12877f5345195bc79de4e1db14948a6",
+      "data/processed/audio_v2/validation.jsonl": "459bde3c220c3f64c0aa06219e72cc9b0593a0ade54e58f4ccc2e63e3172c2a8"
+    },
+    "source_manifests": {
+      "data/raw/doordash/shard-5/manifest.jsonl": "e248d83eb479f9d51c063cb99a4f192a59c17a5a4af8c02a3bb25c393e96ddc5",
+      "data/raw/aic_drive_thru/manifest.jsonl": "45b5cc3879b9ed8d3e5e7214792fd8651cf3b06bcb8fa83e19156d4412496081"
+    },
+    "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+    "selection_evidence_sha256": "bdab15683c0249d193f9b24ee8bea44324ec64288888d1b1f7d806cb9500c7c8",
+    "recognition_hints": "Original supplied restaurant menus, or source menu_type only. Reference-inferred menus have hints disabled.",
+    "source_revisions": {
+      "doordash": "390df8065efcb2ab74d798d235cf5c42a5ad08b3",
+      "ai-coustics": "c6e3b495c0a0394fdd715ea2f444622dac6bc319"
+    },
+    "speaker_session_independence": "unknown",
+    "status": "Development benchmark after model/configuration comparison; not an untouched final test"
+  },
+  "missing_field_contract": {
+    "evidence": {
+      "path": "artifacts/audio/order_contract_v2_final.json",
+      "sha256": "f2c6e76da9854855a3223caa4828cc88de63d8060954343780c0a80c5f9301bf"
+    },
+    "examples": 51,
+    "exact_order_accuracy": 0.6666666666666666,
+    "exact_parse_accuracy": 1.0,
+    "output_contract": "explicit-missing-fields-v2; complete orders and correct clarification decisions scored separately",
+    "clarification_rate": 0.3333333333333333,
+    "evaluation_type": "hand-authored text development examples",
+    "menu_set_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "fixture_sha256": "6a5b51471a7eb91b2e721f3604be1ea093016821afe6dc2c06bcbc41e1d16fd2",
+    "historical_fixture_sha256": "cd225905cd89e3a7b5b3b9046b36880d102bac50c6e8dafc50588ed4076519bc",
+    "note": "Same 51 utterances; expected absent sizes changed from null/default medium to not mentioned; 17 now require a size question. This is a contract revision, not a model-accuracy gain."
+  },
+  "selected_whisper_configuration": {
+    "model": "large-v3-turbo",
+    "cuda_compute_type": "int8_float16",
+    "cpu_compute_type": "int8",
+    "vad_filter": false,
+    "fine_tuned_in_this_stage": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU, 4 GB",
+    "weights": {
+      "base_v4": {
+        "path": "artifacts/whisper_v4/ctranslate2/model.bin",
+        "sha256": "9da457f248eb4b7234fd9d2c27aee0db960f3406755a3e76c9fe21e88dab23ca"
+      },
+      "small.en": {
+        "path": "artifacts/whisper/models--Systran--faster-whisper-small.en/snapshots/d1d751a5f8271d482d14ca55d9e2deeebbae577f/model.bin",
+        "sha256": "62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a"
+      },
+      "large-v3-turbo": {
+        "path": "artifacts/whisper/models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/model.bin",
+        "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"
+      },
+      "crf_v4": {
+        "path": "artifacts/crf_v4/model.crfsuite",
+        "sha256": "dd93d85993fa7bae463b37903d4bfdd491b576ae81d8dd27b20f07c1e3d2aa19"
+      }
+    }
+  },
+  "verification": {
+    "tests_passed": 28,
+    "shared_dataset_manifest": "unchanged and verified",
+    "audio_reference_cart_accuracy": null,
+    "expected_size_question_examples": 17,
+    "complete_text_orders": 34,
+    "no_commit_or_push": true
+  },
+  "parser_dialogue_runs": [
+    {
+      "stage": "Parser and persistent conversation handling",
+      "evidence": {
+        "path": "artifacts/audio/parser_dialogue_final.json",
+        "sha256": "084592ff9dc1c8b080e0cb69270221794dbbd8dadfd6f43110e15bde9c6851b4"
+      },
+      "examples": 111,
+      "word_error_rate": 0.1753774680603949,
+      "word_errors": 302,
+      "reference_words": 1722,
+      "exact_transcript_accuracy": 0.34234234234234234,
+      "audio_seconds": 1105.2435,
+      "pipeline_seconds": null,
+      "mean_pipeline_seconds": null,
+      "real_time_factor": null,
+      "clarification_rate": 0.972972972972973,
+      "reference_clarification_rate": 0.9819819819819819,
+      "asr_added_clarifications": 0,
+      "missing_required_field_clips": 53,
+      "interpretation_issue_clips": 77,
+      "ready_order_clips": 2,
+      "missing_fields_only_clips": 31,
+      "dialogue_status_counts": {
+        "needs_clarification": 104,
+        "needs_context": 4,
+        "ready": 2,
+        "non_order": 1
+      },
+      "turns_with_ignored_spans": 33,
+      "order_accuracy": null,
+      "scope": "Frozen Whisper transcript replay over the same audio cohort; no human-labeled single-turn carts; dialogue status is diagnostic.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "timing_scope": "Parser replay of frozen Whisper transcripts; no new inference or full-pipeline timing",
+      "mean_parsing_seconds": 0.004523335289795304,
+      "manifest": "data/processed/food_audio_test.jsonl",
+      "backend": "crf",
+      "parser_device": "cpu",
+      "asr_rerun": false,
+      "whisper_model": "large-v3-turbo",
+      "menu_hints": true,
+      "vad_filter": false,
+      "compute_type": "int8_float16",
+      "device": "cuda",
+      "transcript_evidence": {
+        "path": "artifacts/audio/food_metadata_turbo.json",
+        "sha256": "1d71f2098761eca398ca5ceef5422472c43933f949d208beb5a6d294b4a0e868"
+      },
+      "evaluated_at_utc": "2026-12-11T12:34:41.230159+00:00",
+      "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+      "source_sha256": {
+        "speech.py": "c95d229d9cdf1b8dae39e77ee1d079719d82c4fb282ec9c304e8b379a8cf2a16",
+        "orders.py": "3175fedee641045a21a5487b49ab7527aa22d08ad4922a60be44a62c55decc2e",
+        "menu.py": "c038e73ee5df6b60da4aae207ebaababebbd1fcd506205e9fbbbe3fa75834de4",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "__main__.py": "4f711683b65b6574678bf713549b90086bf31cee7dbdbbf37e772d8b45271271",
+        "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38",
+        "conversation.py": "aa0c6c527d45bba12749c0fdad53359a6f47affe6dc94b9591e7c94554325144"
+      },
+      "baseline_evidence": {
+        "path": "artifacts/audio/food_metadata_turbo.json",
+        "sha256": "1d71f2098761eca398ca5ceef5422472c43933f949d208beb5a6d294b4a0e868"
+      },
+      "same_recordings_menus_references_and_raw_transcriptions": true,
+      "model_weights_or_shared_splits_changed": false,
+      "fixed_nonmissing_issue_cases": [
+        "orderup-0215__g8_s0_i1_main",
+        "orderup-0216__g0_s2_i0_main",
+        "orderup-0223__g1_s1_i0_main",
+        "orderup-0232__g0_s0_i0_main",
+        "orderup-0244__g1_s3_i1_main",
+        "aic_0be2d1af"
+      ],
+      "new_nonmissing_issue_cases": [],
+      "reference_interpretation_issue_clips": 70,
+      "baseline_reference_interpretation_issue_clips": 74,
+      "order_or_missing_only_proxy": 0.2972972972972973,
+      "session_validation": "Hand-authored tests and local CRF CLI examples; public single-turn clips were not joined into invented conversations",
+      "verification": {
+        "tests_passed": 25,
+        "hand_authored_order_examples": 51,
+        "exact_parse_accuracy": 1.0,
+        "shared_dataset_manifest_verified": true
+      },
+      "limitations": "Rule-based conversational routing and state, not newly trained relevance weights. No human-labeled single-turn cart accuracy. Context-only recognition is not a complete order."
+    },
+    {
+      "stage": "Targeted menu variant questions and follow-up replies",
+      "evidence": {
+        "path": "artifacts/audio/parser_dialogue_v3.json",
+        "sha256": "ed0a272a9c6f92ee11fa9c1a64357199bbbe2d8be1d05a78fe5a7dc2744f9b30"
+      },
+      "baseline_evidence": {
+        "path": "artifacts/audio/parser_dialogue_final.json",
+        "sha256": "084592ff9dc1c8b080e0cb69270221794dbbd8dadfd6f43110e15bde9c6851b4"
+      },
+      "examples": 111,
+      "word_error_rate": 0.1753774680603949,
+      "word_errors": 302,
+      "reference_words": 1722,
+      "exact_transcript_accuracy": 0.34234234234234234,
+      "audio_seconds": 1105.2435,
+      "pipeline_seconds": null,
+      "mean_pipeline_seconds": null,
+      "real_time_factor": null,
+      "clarification_rate": 0.954954954954955,
+      "reference_clarification_rate": 0.963963963963964,
+      "asr_added_clarifications": 0,
+      "missing_required_field_clips": 61,
+      "interpretation_issue_clips": 67,
+      "ready_order_clips": 4,
+      "missing_fields_only_clips": 39,
+      "dialogue_status_counts": {
+        "needs_clarification": 102,
+        "needs_context": 4,
+        "ready": 4,
+        "non_order": 1
+      },
+      "turns_with_ignored_spans": 33,
+      "order_accuracy": null,
+      "scope": "Frozen Whisper transcript replay over the same audio cohort; no human-labeled single-turn carts; dialogue status is diagnostic.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "timing_scope": "Parser replay of frozen Whisper transcripts; no new inference or full-pipeline timing",
+      "mean_parsing_seconds": 0.005475538946648322,
+      "manifest": "data/processed/food_audio_test.jsonl",
+      "backend": "crf",
+      "parser_device": "cpu",
+      "asr_rerun": false,
+      "whisper_model": "large-v3-turbo",
+      "menu_hints": true,
+      "vad_filter": false,
+      "compute_type": "int8_float16",
+      "device": "cuda",
+      "transcript_evidence": {
+        "path": "artifacts/audio/food_metadata_turbo.json",
+        "sha256": "1d71f2098761eca398ca5ceef5422472c43933f949d208beb5a6d294b4a0e868"
+      },
+      "evaluated_at_utc": "2026-12-11T12:47:20.386186+00:00",
+      "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+      "source_sha256": {
+        "speech.py": "c95d229d9cdf1b8dae39e77ee1d079719d82c4fb282ec9c304e8b379a8cf2a16",
+        "orders.py": "a00135c6647da8ef382ea87283c629889f5811310abe9a3d1f629ced48eefacb",
+        "menu.py": "2c839bbb316620437aeae558a86cb38dc5dca5e9848585b285cfa39203028a31",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "__main__.py": "4f711683b65b6574678bf713549b90086bf31cee7dbdbbf37e772d8b45271271",
+        "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38",
+        "conversation.py": "6a57ded70acda78f01c812b679d4734933c3c31056faf6601417d875c32785c6"
+      },
+      "same_recordings_menus_references_and_raw_transcriptions": true,
+      "identified_items_missing_fields_only_clips": 32,
+      "variant_question_only_clips": 7,
+      "verification": {
+        "tests_passed": 26,
+        "hand_authored_order_examples": 51,
+        "exact_parse_accuracy": 1.0,
+        "shared_dataset_manifest_verified": true
+      }
+    },
+    {
+      "stage": "Food-related notes and serving instructions",
+      "evidence": {
+        "path": "artifacts/audio/parser_notes.json",
+        "sha256": "feb3c508066eb43c9b62ce48df8937042c6a67e702010f2035300bb4b208b322"
+      },
+      "baseline_evidence": {
+        "path": "artifacts/audio/parser_dialogue_v3.json",
+        "sha256": "ed0a272a9c6f92ee11fa9c1a64357199bbbe2d8be1d05a78fe5a7dc2744f9b30"
+      },
+      "examples": 111,
+      "word_error_rate": 0.1753774680603949,
+      "word_errors": 302,
+      "reference_words": 1722,
+      "exact_transcript_accuracy": 0.34234234234234234,
+      "audio_seconds": 1105.2435,
+      "pipeline_seconds": null,
+      "mean_pipeline_seconds": null,
+      "real_time_factor": null,
+      "clarification_rate": 0.954954954954955,
+      "reference_clarification_rate": 0.963963963963964,
+      "asr_added_clarifications": 0,
+      "missing_required_field_clips": 61,
+      "interpretation_issue_clips": 66,
+      "ready_order_clips": 4,
+      "missing_fields_only_clips": 40,
+      "dialogue_status_counts": {
+        "needs_clarification": 102,
+        "needs_context": 4,
+        "ready": 4,
+        "non_order": 1
+      },
+      "turns_with_ignored_spans": 33,
+      "turns_with_order_notes": 40,
+      "turns_with_notes_for_review": 40,
+      "order_accuracy": null,
+      "scope": "Frozen Whisper transcript replay over the same audio cohort; no human-labeled single-turn carts; dialogue status is diagnostic.",
+      "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
+      "timing_scope": "Parser replay of frozen Whisper transcripts; no new inference or full-pipeline timing",
+      "mean_parsing_seconds": 0.0058475149093250335,
+      "manifest": "data/processed/food_audio_test.jsonl",
+      "backend": "crf",
+      "parser_device": "cpu",
+      "asr_rerun": false,
+      "whisper_model": "large-v3-turbo",
+      "menu_hints": true,
+      "vad_filter": false,
+      "compute_type": "int8_float16",
+      "device": "cuda",
+      "transcript_evidence": {
+        "path": "artifacts/audio/food_metadata_turbo.json",
+        "sha256": "1d71f2098761eca398ca5ceef5422472c43933f949d208beb5a6d294b4a0e868"
+      },
+      "evaluated_at_utc": "2026-12-11T12:53:36.342450+00:00",
+      "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+      "source_sha256": {
+        "speech.py": "52bff8f59588990b8dedb2714c60b1143f8d006a1f5c42aac0be13298e42b04b",
+        "orders.py": "a72c1aa94b6941d646c37df8f21f4bd41f9002b2dfb32422401a17dd4a73767d",
+        "menu.py": "cd8650e32b9fb39f79f2b80eb17d40e7ba2a8560981bad7d67c2b72dfdd7fc4e",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "__main__.py": "4f711683b65b6574678bf713549b90086bf31cee7dbdbbf37e772d8b45271271",
+        "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38",
+        "conversation.py": "4d25164b9eb84de365010196b985c471a6f027c4fd0cd01cfb231bee82daae67"
+      },
+      "tagger_check_evidence": {
+        "path": "artifacts/audio/parser_notes_tagger_check.json",
+        "sha256": "ffa82782f9a09386eccc9b3e2956e6beb7d7b5f96f24d0bf940ae1bbefe366f5"
+      },
+      "tagger_check": {
+        "menu_only": {
+          "ready_order_clips": 4,
+          "missing_fields_only_clips": 40,
+          "interpretation_issue_clips": 66,
+          "turns_with_notes_for_review": 20,
+          "reference_interpretation_issue_clips": 57
+        },
+        "crf_original": {
+          "ready_order_clips": 4,
+          "missing_fields_only_clips": 40,
+          "interpretation_issue_clips": 66,
+          "turns_with_notes_for_review": 40,
+          "reference_interpretation_issue_clips": 57
+        },
+        "crf_v4": {
+          "ready_order_clips": 4,
+          "missing_fields_only_clips": 40,
+          "interpretation_issue_clips": 66,
+          "turns_with_notes_for_review": 40,
+          "reference_interpretation_issue_clips": 57
+        }
+      },
+      "verification": {
+        "tests_passed": 27,
+        "hand_authored_order_examples": 51,
+        "exact_parse_accuracy": 1.0,
+        "shared_dataset_manifest_verified": true
+      }
+    }
+  ],
+  "dialogue_handling_evaluation": {
+    "audio_evidence": {
+      "path": "artifacts/audio/dialogue_handling.json",
+      "sha256": "d52cf04c2bf38a1cd577d5ad897065fb7aa8ca7bd221e53b7902b0af11407829"
+    },
+    "text_crf_evidence": {
+      "path": "artifacts/crf_v4/dialogue_validation_check.json",
+      "sha256": "9e2e9be11a6e04481285434c19098a3a768d4870434da2e547207a08800a16d6"
+    },
+    "text_examples": 6180,
+    "text_exact_tag_sequence_accuracy": 0.9936893203883496,
+    "audio_examples": 111,
+    "word_error_rate": 0.1753774680603949,
+    "same_cohort_manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+    "transcript_evidence": {
+      "path": "artifacts/audio/food_metadata_turbo.json",
+      "sha256": "1d71f2098761eca398ca5ceef5422472c43933f949d208beb5a6d294b4a0e868"
+    },
+    "source_sha256": {
+      "speech.py": "0facd954b3d3c7588ca599ba0b916e08160006c3c031c8ac0dd90ded553ff698",
+      "orders.py": "9da78116bfa67bc6cc950c7dc3aa1130240179554a21b5dff6774dcbf10cbe4f",
+      "menu.py": "cd8650e32b9fb39f79f2b80eb17d40e7ba2a8560981bad7d67c2b72dfdd7fc4e",
+      "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+      "__main__.py": "4f711683b65b6574678bf713549b90086bf31cee7dbdbbf37e772d8b45271271",
+      "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38",
+      "conversation.py": "4d25164b9eb84de365010196b985c471a6f027c4fd0cd01cfb231bee82daae67"
+    },
+    "turn_handling": {
+      "whisper": {
+        "outcomes": {
+          "other_unresolved": 45,
+          "repeat_requested": 21,
+          "specific_clarification": 40,
+          "ready_order": 4,
+          "non_order": 1
+        },
+        "handled_turns": 44,
+        "handled_turn_rate": 0.3963963963963964
+      },
+      "reference": {
+        "outcomes": {
+          "other_unresolved": 38,
+          "repeat_requested": 19,
+          "specific_clarification": 50,
+          "ready_order": 4
+        },
+        "handled_turns": 54,
+        "handled_turn_rate": 0.4864864864864865
+      },
+      "paired_counts": {
+        "neither_handled": 56,
+        "both_handled": 43,
+        "reference_only_handled": 11,
+        "whisper_only_handled": 1
+      },
+      "definition": "Ready orders and specific questions covering every missing field count as handled. Generic repeat requests and non-order turns are shown separately. All selected clips stay in the denominator. Human-reviewed actions and final carts are needed to measure correctness."
+    },
+    "zero_word_error_clips_outside_handled_category": 10,
+    "complete_order_accuracy": null
+  }
+}

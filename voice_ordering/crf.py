@@ -3,6 +3,7 @@
 import json
 import hashlib
 import time
+import random
 from importlib.metadata import version
 from pathlib import Path
 
@@ -11,10 +12,47 @@ from sklearn_crfsuite import CRF
 
 from .evaluation import evaluate_records, validate_examples
 from .schema import SCHEMA_VERSION
-from .text import TOKEN, FeatureExtractor, build_lexicon_counts, entities
+from .text import TOKEN, FeatureExtractor, build_lexicon_counts, entities, normalize
 
 
-def train(train_rows, dev_rows, output_dir, max_iterations=150, c1=0.1, c2=0.1, rare_weight=4):
+def augment_training(rows, heldout=(), seed=42):
+    """Add style contrasts and fillers without changing source examples."""
+    rng = random.Random(seed)
+    result = list(rows)
+    seen = {tuple(map(normalize, row["tokens"])) for row in [*rows, *heldout]}
+
+    def add(source, suffix, tokens, tags):
+        key = tuple(map(normalize, tokens))
+        if key not in seen:
+            seen.add(key)
+            result.append({**source, "id": f"{source['id']}/aug/{suffix}",
+                           "text": " ".join(tokens), "tokens": tokens, "tags": tags})
+
+    for row in rows:
+        tokens, tags = row["tokens"], row["tags"]
+        spans = entities(tags)
+        styles = [(field, start, end) for field, start, end in spans if field in {"STYLE", "NOT_STYLE"}]
+        if len(styles) == 1 and sum(field == "ITEM" for field, _, _ in spans) == 1:
+            _, start, end = styles[0]
+            if normalize(tokens[start]) != "with":
+                begin = start
+                while begin > 0 and tags[begin - 1] == "O" and normalize(tokens[begin - 1]) in {"with", "without", "no", "not", "hold", "the", "any"}:
+                    begin -= 1
+                base_tokens, base_tags = tokens[:begin] + tokens[end:], tags[:begin] + tags[end:]
+                phrase = tokens[start:end]
+                for cue, field in (("with", "STYLE"), ("without", "NOT_STYLE")):
+                    add(row, cue, base_tokens + [cue] + phrase,
+                        base_tags + ["O", f"B-{field}"] + [f"I-{field}"] * (len(phrase) - 1))
+        if rng.random() < 0.2:
+            positions = [i for i, tag in enumerate(tags) if not tag.startswith("I-")]
+            if positions:
+                position = rng.choice(positions)
+                add(row, "filler", tokens[:position] + [rng.choice(("uh", "um", "ah", "hmm"))] + tokens[position:],
+                    tags[:position] + ["O"] + tags[position:])
+    return result
+
+
+def train(train_rows, dev_rows, output_dir, max_iterations=150, c1=0.1, c2=0.1, rare_weight=4, augment=False):
     """Train and evaluate a CRF."""
     started = time.perf_counter()
     validate_examples(train_rows)
@@ -26,19 +64,22 @@ def train(train_rows, dev_rows, output_dir, max_iterations=150, c1=0.1, c2=0.1, 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     model_path = output_dir / "model.crfsuite"
+    fit_rows = augment_training(train_rows, dev_rows) if augment else train_rows
+    validate_examples(fit_rows)
     counts = build_lexicon_counts(train_rows)
-    config = {"version": 3, "lexicon": {phrase: sorted(fields) for phrase, fields in counts.items()}, "counts": counts}
+    config = {"version": 4 if augment else 3, "lexicon": {phrase: sorted(fields) for phrase, fields in counts.items()}, "counts": counts}
     extractor = FeatureExtractor(config["lexicon"], config["version"], config["counts"])
     model = CRF(
         algorithm="lbfgs", c1=c1, c2=c2,
         max_iterations=max_iterations, all_possible_transitions=True,
         model_filename=str(model_path),
     )
-    training_features = [extractor(row["tokens"]) for row in train_rows]
-    weights = [rare_weight if any(tag in {"B-STYLE", "B-NOT_MODIFIER"} for tag in row["tags"]) else 1 for row in train_rows]
+    rare_fields = ["STYLE", "NOT_MODIFIER", "NOT_STYLE"] if augment else ["STYLE", "NOT_MODIFIER"]
+    training_features = [extractor(row["tokens"]) for row in fit_rows]
+    weights = [rare_weight if any(f"B-{field}" in row["tags"] for field in rare_fields) else 1 for row in fit_rows]
     model.fit(
         [sequence for sequence, weight in zip(training_features, weights) for _ in range(weight)],
-        [row["tags"] for row, weight in zip(train_rows, weights) for _ in range(weight)],
+        [row["tags"] for row, weight in zip(fit_rows, weights) for _ in range(weight)],
     )
     model_path.with_suffix(".features.json").write_text(json.dumps(config, sort_keys=True) + "\n", encoding="utf-8")
     tagger = load_model(model_path)
@@ -50,7 +91,9 @@ def train(train_rows, dev_rows, output_dir, max_iterations=150, c1=0.1, c2=0.1, 
     metadata = {
         "model": "linear-chain CRF", "algorithm": "lbfgs", "c1": c1, "c2": c2,
         "feature_version": config["version"], "lexicon_phrases": len(config["lexicon"]),
-        "rare_weight": rare_weight, "oversampled_fields": ["STYLE", "NOT_MODIFIER"],
+        "rare_weight": rare_weight, "oversampled_fields": rare_fields,
+        "augmented_examples": len(fit_rows) - len(train_rows), "augmentation_seed": 42 if augment else None,
+        "fit_rows_sha256": hashlib.sha256(json.dumps(fit_rows, sort_keys=True).encode()).hexdigest(),
         "fit_examples": sum(weights),
         "schema_version": SCHEMA_VERSION,
         "max_iterations": max_iterations, "train_examples": len(train_rows),

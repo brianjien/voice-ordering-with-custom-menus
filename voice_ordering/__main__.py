@@ -1,10 +1,12 @@
 import argparse
 import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .data import prepare, read_jsonl, write_jsonl
 from .download import download_all
+from .speech import DEFAULT_WHISPER_MODEL
 
 
 def positive_int(value):
@@ -24,12 +26,36 @@ def load_tagger(backend, path):
     return load_model(path or "artifacts/crf/model.crfsuite")
 
 
+def audio_options(parser):
+    """Add Whisper inference options."""
+    parser.add_argument("--whisper-model", default=DEFAULT_WHISPER_MODEL, help="Whisper model name or local model directory")
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    parser.add_argument("--whisper-cache", default="artifacts/whisper")
+    parser.add_argument("--offline", action="store_true", help="Use an already downloaded Whisper model")
+    parser.add_argument("--no-menu-hints", action="store_true", help="Disable menu vocabulary hints for Whisper")
+    vad = parser.add_mutually_exclusive_group()
+    vad.add_argument("--vad-filter", dest="vad_filter", action="store_true", help="Enable voice activity detection")
+    vad.add_argument("--no-vad", dest="vad_filter", action="store_false", help="Keep quiet speech (default)")
+    parser.set_defaults(vad_filter=False)
+    parser.add_argument("--compute-type", choices=["float16", "float32", "int8", "int8_float16"], help="Inference precision; int8_float16 reduces CUDA memory")
+
+
 def main():
     """Run the voice ordering project commands."""
-    parser = argparse.ArgumentParser(description="CRF and BERT food order models")
+    parser = argparse.ArgumentParser(description="Whisper, CRF, and BERT food ordering")
     commands = parser.add_subparsers(dest="command", required=True)
     download = commands.add_parser("download", help="Download pinned FoodOrdering and PIZZA data")
     download.add_argument("--output", default="data/raw")
+    audio_download = commands.add_parser("download-audio", help="Download public human restaurant-ordering recordings")
+    audio_download.add_argument("--output")
+    audio_download.add_argument("--source", choices=["doordash", "intercom"], default="doordash")
+    audio_download.add_argument("--limit", type=positive_int)
+    audio_download.add_argument("--shard", type=int, choices=range(6), default=0)
+    audio_tests = commands.add_parser("prepare-audio-tests", help="Select and audit recordings by food/restaurant domain")
+    audio_tests.add_argument("--manifests", nargs="+", required=True)
+    audio_tests.add_argument("--exclude", nargs="+", required=True, help="Training and validation manifests to exclude")
+    audio_tests.add_argument("--menus", default="menus")
+    audio_tests.add_argument("--output", default="data/processed/food_audio_test.jsonl")
     prep = commands.add_parser("prepare", help="Prepare shared training and validation data")
     prep.add_argument("--raw", default="data/raw")
     prep.add_argument("--output", default="data/processed")
@@ -43,6 +69,26 @@ def main():
     training.add_argument("--c1", type=float, default=0.1)
     training.add_argument("--c2", type=float, default=0.1)
     training.add_argument("--rare-weight", type=positive_int, default=4)
+    training.add_argument("--augment", action="store_true", help="Add training-only fillers, style contrasts and feature v4")
+    audio_prep = commands.add_parser("prepare-audio", help="Split audio by task for Whisper fine-tuning")
+    audio_prep.add_argument("--manifests", nargs="+", required=True)
+    audio_prep.add_argument("--output", default="data/processed/audio")
+    audio_prep.add_argument("--seed", type=int, default=42)
+    audio_prep.add_argument("--keep-validation", help="Keep an existing validation cohort when adding training audio")
+    whisper_training = commands.add_parser("train-whisper", help="Fine-tune Whisper adapters on CUDA")
+    whisper_training.add_argument("--train", default="data/processed/audio/train.jsonl")
+    whisper_training.add_argument("--dev", default="data/processed/audio/validation.jsonl")
+    whisper_training.add_argument("--output", default="artifacts/whisper_finetuned")
+    whisper_training.add_argument("--pretrained", default="openai/whisper-base.en")
+    whisper_training.add_argument("--epochs", type=positive_int, default=3)
+    whisper_training.add_argument("--learning-rate", type=float, default=1e-4)
+    whisper_training.add_argument("--max-steps", type=positive_int)
+    whisper_training.add_argument("--seed", type=int, default=42)
+    whisper_training.add_argument("--adapter", help="Continue training from a saved LoRA adapter")
+    whisper_training.add_argument("--augment-audio", action="store_true", help="Add mild training-only gain and noise")
+    whisper_training.add_argument("--extra-human-audio", help="Expand training from downloaded DoorDash shards 0–4")
+    whisper_training.add_argument("--encoder-layers", type=int, default=0, help="Also adapt the last N encoder layers")
+    whisper_training.add_argument("--food-weight", type=float, default=1.0, help="Training loss weight for words in each clip's menu")
     bert_training = commands.add_parser("train-bert", help="Fine-tune BERT on the shared BIO labels")
     bert_training.add_argument("--train", default="data/processed/train.jsonl")
     bert_training.add_argument("--dev", default="data/processed/validation.jsonl")
@@ -62,7 +108,23 @@ def main():
     order.add_argument("--backend", choices=["crf", "bert"], default="crf")
     order.add_argument("--model", help="Path to model weights or a BERT checkpoint directory")
     order.add_argument("--menu", required=True)
-    order.add_argument("--text", required=True)
+    order.add_argument("--session", help="JSON state file for follow-up replies and order changes")
+    source = order.add_mutually_exclusive_group(required=True)
+    source.add_argument("--text")
+    source.add_argument("--audio", help="Path to an audio recording")
+    audio_options(order)
+    speech = commands.add_parser("transcribe", help="Transcribe an English recording with Whisper")
+    speech.add_argument("--audio", required=True)
+    speech.add_argument("--menu", help="Menu JSON for restaurant vocabulary hints")
+    audio_options(speech)
+    audio_eval = commands.add_parser("evaluate-audio", help="Evaluate Whisper and order parsing on recorded speech")
+    audio_eval.add_argument("--manifest", default="data/raw/doordash/manifest.jsonl")
+    audio_eval.add_argument("--backend", choices=["crf", "bert"], default="crf")
+    audio_eval.add_argument("--model")
+    audio_eval.add_argument("--menu", help="Override the dataset's projected restaurant menus")
+    audio_eval.add_argument("--output")
+    audio_eval.add_argument("--transcripts", help="Replay a saved audio report's Whisper transcripts without rerunning ASR")
+    audio_options(audio_eval)
     order_eval = commands.add_parser("evaluate-orders", help="Score complete text orders")
     order_eval.add_argument("--model", default="artifacts/crf/model.crfsuite")
     order_eval.add_argument("--menu", required=True)
@@ -86,12 +148,63 @@ def main():
 
     if args.command == "download":
         download_all(args.output)
+    elif args.command == "download-audio":
+        if args.source == "intercom":
+            from .audio_sets import download_intercom
+            report = download_intercom(args.output or "data/raw/aic_drive_thru")
+        else:
+            from .audio_data import download_audio
+            report = download_audio(args.output, args.limit, args.shard)
+        print(json.dumps(report, indent=2))
+    elif args.command == "prepare-audio-tests":
+        from .audio_sets import prepare_tests
+        print(json.dumps(prepare_tests(args.manifests, args.output, args.menus, args.exclude), indent=2))
+    elif args.command == "evaluate-audio":
+        from .menu import Menu
+        from .speech import WhisperTranscriber, evaluate_audio
+        manifest = Path(args.manifest)
+        cached = json.loads(Path(args.transcripts).read_text()) if args.transcripts else None
+        if cached and cached.get("manifest_sha256") != hashlib.sha256(manifest.read_bytes()).hexdigest():
+            parser.error("Saved transcripts belong to a different audio manifest")
+        transcriber = None if cached else WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter)
+        tagger = load_tagger(args.backend, args.model)
+        report = evaluate_audio(read_jsonl(manifest), transcriber, tagger,
+                                manifest.parent, Menu.load(args.menu) if args.menu else None, cached)
+        report["manifest"] = str(manifest)
+        report["backend"] = args.backend
+        report["parser_device"] = str(getattr(tagger, "device", "cpu"))
+        report["asr_rerun"] = cached is None
+        report["whisper_model"] = cached["whisper_model"] if cached else args.whisper_model
+        report["menu_hints"] = cached["menu_hints"] if cached else not args.no_menu_hints
+        report["vad_filter"] = cached["vad_filter"] if cached else args.vad_filter
+        report["compute_type"] = cached["compute_type"] if cached else transcriber.compute_type
+        report["device"] = cached["device"] if cached else transcriber.device
+        if cached:
+            report["transcript_evidence"] = {"path": args.transcripts, "sha256": hashlib.sha256(Path(args.transcripts).read_bytes()).hexdigest()}
+        report["menu_sha256"] = {str(manifest.parent / row["menu"]): hashlib.sha256((manifest.parent / row["menu"]).read_bytes()).hexdigest()
+                                  for row in read_jsonl(manifest)} if not args.menu else {args.menu: hashlib.sha256(Path(args.menu).read_bytes()).hexdigest()}
+        report["evaluated_at_utc"] = datetime.now(timezone.utc).isoformat()
+        report["manifest_sha256"] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+        report["source_sha256"] = {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                                   for name in ("speech.py", "orders.py", "menu.py", "crf.py", "__main__.py", "audio_sets.py", "conversation.py")}
+        output = Path(args.output or f"artifacts/audio/{args.backend}_metrics.json")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({key: value for key, value in report.items() if key not in {"results", "menu_sha256"}}, indent=2))
     elif args.command == "prepare":
         print(json.dumps(prepare(args.raw, args.output, args.pizza_limit, args.generated_per_domain), indent=2))
+    elif args.command == "prepare-audio":
+        from .whisper_training import prepare_audio
+        print(json.dumps(prepare_audio(args.manifests, args.output, args.seed, args.keep_validation), indent=2))
+    elif args.command == "train-whisper":
+        from .whisper_training import train
+        print(json.dumps(train(args.train, args.dev, args.output, args.pretrained, args.epochs,
+                               args.learning_rate, args.max_steps, args.seed, args.adapter, args.augment_audio,
+                               args.extra_human_audio, args.encoder_layers, args.food_weight), indent=2))
     elif args.command == "train":
         from .crf import train
         print("Training CRF on CPU...", flush=True)
-        report = train(read_jsonl(args.train), read_jsonl(args.dev), args.output, args.max_iterations, args.c1, args.c2, args.rare_weight)
+        report = train(read_jsonl(args.train), read_jsonl(args.dev), args.output, args.max_iterations, args.c1, args.c2, args.rare_weight, args.augment)
         print(json.dumps({key: value for key, value in report.items() if key != "per_field"}, indent=2))
         print(f"Full report: {args.output}/metrics.json")
     elif args.command == "train-bert":
@@ -105,13 +218,41 @@ def main():
     elif args.command == "predict":
         from .crf import load_model, predict
         print(json.dumps(predict(load_model(args.model), args.text), indent=2, ensure_ascii=False))
-    elif args.command == "order":
+    elif args.command in {"order", "transcribe"}:
         from .menu import Menu
         from .orders import structure_order
         from .text import tokenize
-        menu = Menu.load(args.menu)
-        tokens = tokenize(args.text)
-        result = structure_order(tokens, load_tagger(args.backend, args.model).tag(tokens), menu)
+        from .speech import WhisperTranscriber, parse_audio
+        try:
+            if args.command == "transcribe":
+                transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter)
+                result = transcriber.transcribe(args.audio, menu=Menu.load(args.menu) if args.menu else None)
+            else:
+                menu = Menu.load(args.menu)
+                tagger = load_tagger(args.backend, args.model)
+                if args.session:
+                    from .conversation import OrderSession
+                    state_path = Path(args.session)
+                    state = json.loads(state_path.read_text()) if state_path.exists() else None
+                    session = OrderSession(menu, state)
+                    if args.audio:
+                        transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter)
+                        transcription = transcriber.transcribe(args.audio, menu)
+                        result = {**session.process(transcription["text"], tagger), "transcription": transcription}
+                    else:
+                        result = session.process(args.text, tagger)
+                    state_path.parent.mkdir(parents=True, exist_ok=True)
+                    temporary = state_path.with_suffix(state_path.suffix + ".tmp")
+                    temporary.write_text(json.dumps(session.state(), indent=2) + "\n")
+                    temporary.replace(state_path)
+                elif args.audio:
+                    transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter)
+                    result = parse_audio(args.audio, transcriber, tagger, menu)
+                else:
+                    tokens = tokenize(args.text)
+                    result = structure_order(tokens, tagger.tag(tokens), menu, tagger)
+        except (OSError, ValueError, RuntimeError, ImportError) as exc:
+            parser.exit(1, f"Error: {exc}\n")
         print(json.dumps(result, indent=2, ensure_ascii=False))
     elif args.command == "evaluate-orders":
         from .menu import Menu

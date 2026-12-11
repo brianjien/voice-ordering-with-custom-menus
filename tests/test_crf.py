@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile
 
-from voice_ordering.crf import load_model, predict, train
+from voice_ordering.crf import augment_training, load_model, predict, train
 from voice_ordering.data import align_slots, convert, convert_pizza, sample_pizza, split_templates, template_key
 from voice_ordering.evaluation import evaluate, evaluate_records, validate_examples
 from voice_ordering.synthetic import generate
@@ -54,6 +54,16 @@ class CRFTests(unittest.TestCase):
         self.assertEqual(contextual[0]["field_prior:TOPPING"], 0.75)
         self.assertTrue(contextual[0]["field_head:TOPPING:pizza"])
         rows.append(convert_pizza({"train.SRC": "one thin crust pizza", "train.TOP": "(ORDER (PIZZAORDER (NUMBER one) (STYLE thin crust) pizza))"}, "train", "style"))
+        augmented = augment_training(rows)
+        validate_examples(augmented)
+        self.assertEqual(rows, augmented[:len(rows)])
+        self.assertTrue(any("B-NOT_STYLE" in row["tags"] for row in augmented))
+        self.assertEqual(augmented, augment_training(rows))
+        self.assertEqual(augment_training(rows, augmented[len(rows):]), rows)
+        scoped = FeatureExtractor({"thin crust": ["STYLE"], "extra": ["MODIFIER"]}, version=4)
+        self.assertTrue(scoped(tokenize("pizza without uh thin crust"))[3]["phrase_polarity:STYLE:B:negative"])
+        self.assertTrue(scoped(tokenize("pizza with uh thin crust"))[3]["phrase_polarity:STYLE:B:positive"])
+        self.assertTrue(scoped(tokenize("no uh extra cheese"))[2]["field_negated:MODIFIER"])
         with tempfile.TemporaryDirectory() as temporary:
             report = train(rows, rows[:1], temporary, max_iterations=30, rare_weight=2)
             self.assertGreater(report["entity_micro"]["f1"], 0.9)
@@ -70,6 +80,11 @@ class CRFTests(unittest.TestCase):
             (Path(temporary) / "model.features.json").unlink()
             with self.assertRaises(FileNotFoundError):
                 load_model(Path(temporary) / "model.crfsuite")
+        with tempfile.TemporaryDirectory() as temporary:
+            train(rows, rows[:1], temporary, max_iterations=30, augment=True)
+            model = load_model(Path(temporary) / "model.crfsuite")
+            self.assertEqual(model.extractor.version, 4)
+            self.assertEqual(len(model.tag(tokenize("one pizza without thin crust"))), 5)
 
     def test_prediction_scoring(self):
         self.assertEqual(evaluate([["B-TOPPING", "I-TOPPING"]], [["B-TOPPING", "O"]])["entity_micro"]["f1"], 0)

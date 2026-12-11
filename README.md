@@ -1,131 +1,108 @@
-# Voice Ordering — CRF and BERT
+# Voice Ordering
 
-## Setup
-
-Use Python 3.10 or newer. Run these commands from the project directory:
+## Download datasets
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-
 python -m voice_ordering download
 python -m voice_ordering prepare
 python -m voice_ordering verify-data
 ```
 
-## Train
+The 111 audio evaluation clips come from [DoorDash Audio Benchmarks](https://huggingface.co/datasets/doordash/doordash-audio-benchmarks) (77 clips from shard 5) and [ai-coustics Drive-Thru](https://huggingface.co/datasets/ai-coustics/aic_drive_thru_intercom_en) (34 clips). Each command extracts audio and writes a manifest with the reference transcripts.
 
 ```bash
-python -m voice_ordering train
+python -m voice_ordering download-audio --source doordash --shard 5
+python -m voice_ordering download-audio --source intercom
 ```
 
-Training saves the model and validation metrics in `artifacts/crf/`.
-Keep `model.crfsuite` and `model.features.json` together.
+Prepare the benchmark with the original training and validation manifests if you have them locally.
+
+```bash
+python -m voice_ordering prepare-audio-tests \
+  --manifests data/raw/doordash/shard-5/manifest.jsonl data/raw/aic_drive_thru/manifest.jsonl \
+  --exclude artifacts/whisper_v3/data/train.jsonl data/processed/audio_v2/validation.jsonl
+```
+
+On a fresh checkout, use the downloaded manifests from DoorDash shards 0–4 as the exclusion list. Both preparation commands write `data/processed/food_audio_test.jsonl`.
+
+```bash
+for shard in 0 1 2 3 4; do
+  python -m voice_ordering download-audio --source doordash --shard "$shard"
+done
+
+python -m voice_ordering prepare-audio-tests \
+  --manifests data/raw/doordash/shard-5/manifest.jsonl data/raw/aic_drive_thru/manifest.jsonl \
+  --exclude data/raw/doordash/manifest.jsonl data/raw/doordash/shard-{1,2,3,4}/manifest.jsonl
+```
 
 ## Test
 
 ```bash
-source .venv/bin/activate
 python -m unittest discover -s tests -v
+python -m voice_ordering evaluate --model artifacts/crf_v4/model.crfsuite --output artifacts/crf_v4/validation_check.json
+python -m voice_ordering evaluate-orders --model artifacts/crf_v4/model.crfsuite --menu menus/demo.json --output artifacts/crf_v4/order_check.json
 ```
 
-Try an order:
+BERT validation using your teammate's saved predictions:
 
 ```bash
-python -m voice_ordering order --menu menus/demo.json --text "two large pizzas with extra cheese and no onions"
-python -m voice_ordering order --menu menus/demo.json --text "one cheeseburger without onions and two large fries"
-python -m voice_ordering order --menu menus/demo.json --text "two turkey sandwiches with extra cheese and no mayo"
-python -m voice_ordering order --menu menus/demo.json --text "can i have a 1 burger uh no make it 2 bugers and a large fry"
-python -m voice_ordering order --menu menus/demo.json --text "one burger start over two large pizzas"
+python -m voice_ordering evaluate \
+  --predictions artifacts/bert/validation_predictions.jsonl \
+  --output artifacts/bert/metrics.json
 ```
 
-Use `--menu path/to/menu.json` to test another menu in the same format.
-
-Evaluate the model on the validation dataset:
+Try text orders and missing-field questions:
 
 ```bash
-python -m voice_ordering evaluate
+python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/pizza.json --text "one pizza"
+python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/burgers.json --text "one burger uh no make it two burgers and a large fry"
+python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/mcdonalds.json --text "one Big Mac and large fries"
+python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/sandwiches.json --text "one reuben sandwich"
+python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/burgers.json --text "one burger without truffle aioli, to go"
 ```
 
-Validation combines held-out synthetic examples and human PIZZA development examples in `data/processed/validation.jsonl`.
-The model target is at least 80% exact label-sequence accuracy: every token label in an example must be correct.
-Results are saved to `artifacts/crf/metrics.json` and predictions to `artifacts/crf/validation_predictions.jsonl`.
-
-## Fine-tune BERT
-
-Run the same `download`, `prepare`, and `verify-data` commands from Setup,
-then install the BERT dependencies and train:
+Test follow-up replies, corrections and payment remarks in one session:
 
 ```bash
-python -m pip install -r requirements-bert.txt
-python -m voice_ordering train-bert
+for text in "start over" "one pizza" "large" "make it two" "I'll pay by card"; do
+  python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite \
+    --menu menus/pizza.json --session artifacts/demo_session.json --text "$text"
+done
 ```
 
-The checkpoint starts from `google-bert/bert-base-uncased`. Training uses the
-same `train.jsonl`, `validation.jsonl`, and BIO labels as CRF. Each word is
-scored once, even if BERT splits it into several subwords. The validation
-entity micro-F1 selects the saved checkpoint. On a CUDA GPU, add `--fp16`
-for mixed precision. If a GPU runs out of memory, lower `--batch-size`.
-
-
-
-Training saves the checkpoint and tokenizer under `artifacts/bert/model/`.
-The same output directory also contains `metrics.json`,
-`validation_predictions.jsonl`, and `metadata.json`.
+Test a reply that names the item it applies to:
 
 ```bash
-python -m voice_ordering order --backend bert --menu menus/demo.json \
-  --text "one cheeseburger without onions and two large fries"
-
-python -m voice_ordering batch-predict --backend bert --input data/order_dev.jsonl \
-  --output artifacts/bert/order_dev_predictions.jsonl
-python -m voice_ordering evaluate-orders --menu menus/demo.json \
-  --predictions artifacts/bert/order_dev_predictions.jsonl \
-  --output artifacts/bert/order_dev_metrics.json
+for text in "start over" "one pizza and fries" "large for the fries" "small for the pizza"; do
+  python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite \
+    --menu menus/demo.json --session artifacts/demo_session.json --text "$text"
+done
 ```
 
-## Custom Menus
-
-Use `--menu` to choose a restaurant menu for the same trained model. The
-[McDonald's sample menu](menus/mcdonalds.json) includes five items, aliases,
-and example sizes and customizations for local testing. 
-
-From the project root, use the trained BERT checkpoint to try this order.
+Test the audio pipeline on the same prepared benchmark:
 
 ```bash
-.venv/bin/python -m voice_ordering order --backend bert \
-  --menu menus/mcdonalds.json \
-  --text "one Big Mac without pickles and two large french fries"
+export LD_LIBRARY_PATH="$(python -c 'import sysconfig; from pathlib import Path; print(":".join(str(p) for p in Path(sysconfig.get_path("purelib")).glob("nvidia/*/lib")))')${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+python -m voice_ordering evaluate-audio \
+  --manifest data/processed/food_audio_test.jsonl \
+  --model artifacts/crf_v4/model.crfsuite \
+  --whisper-model large-v3-turbo --device cuda --compute-type int8_float16 --no-vad \
+  --output artifacts/audio/pipeline_food_latest.json
 ```
 
-The result contains one Big Mac without pickles and two large fries.
-`needs_clarification` is `false` and `issues` is empty.
+To run the same audio test with BERT, use `--backend bert` and set `--model` to your saved BERT checkpoint directory. Use a separate `--output` file to compare the two runs.
 
-Result:
+Retest parsing with saved transcripts, without rerunning Whisper:
+
 ```bash
-{
-  "menu_id": "mcdonalds-us-sample",
-  "lines": [
-    {
-      "menu_item_id": "big_mac",
-      "quantity": 1,
-      "size": null,
-      "customizations": [
-        {
-          "option_id": "pickle",
-          "action": "remove"
-        }
-      ]
-    },
-    {
-      "menu_item_id": "fries",
-      "quantity": 2,
-      "size": "large",
-      "customizations": []
-    }
-  ],
-  "needs_clarification": false,
-  "issues": []
-}
+python -m voice_ordering evaluate-audio \
+  --manifest data/processed/food_audio_test.jsonl --model artifacts/crf_v4/model.crfsuite \
+  --transcripts artifacts/audio/pipeline_food_latest.json --output artifacts/audio/parser_replay.json
+```
+
+Test a recording:
+
+```bash
+python -m voice_ordering order --menu menus/pizza.json --model artifacts/crf_v4/model.crfsuite \
+  --audio order.wav --whisper-model large-v3-turbo --device cuda --compute-type int8_float16 --no-vad
 ```

@@ -1,0 +1,15 @@
+{
+  "id": "taco_bell-sample",
+  "source": "Limited project sample inspired by this restaurant; not a verified local menu or full availability list.",
+  "source_url": "https://www.tacobell.com/food",
+  "items": [
+    {"id": "beef_taco", "name": "Beef Taco", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "mild", "name": "Mild"}, {"id": "spicy", "name": "Spicy"}, {"id": "medium", "name": "Medium"}, {"id": "corn", "name": "Corn"}, {"id": "flour", "name": "Flour"}, {"id": "lettuce_wrap", "name": "Lettuce Wrap"}], "styles": [{"id": "mild", "name": "mild"}, {"id": "spicy", "name": "spicy"}]},
+    {"id": "chicken_taco", "name": "Chicken Taco", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "mild", "name": "Mild"}, {"id": "spicy", "name": "Spicy"}, {"id": "medium", "name": "Medium"}, {"id": "corn", "name": "Corn"}, {"id": "flour", "name": "Flour"}, {"id": "lettuce_wrap", "name": "Lettuce Wrap"}], "styles": [{"id": "mild", "name": "mild"}, {"id": "spicy", "name": "spicy"}]},
+    {"id": "burrito", "name": "burrito", "customizations": [{"id": "chicken", "name": "chicken"}, {"id": "steak", "name": "steak"}, {"id": "black_beans", "name": "black beans", "aliases": ["beans"]}, {"id": "white_rice", "name": "white rice", "aliases": ["rice"]}, {"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]}, {"id": "salsa", "name": "salsa"}]},
+    {"id": "cheese_quesadilla", "name": "Cheese Quesadilla", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "sour_cream", "name": "Sour Cream"}, {"id": "guacamole", "name": "Guacamole"}]},
+    {"id": "coke", "name": "coke", "aliases": ["coca cola"], "sizes": ["small", "medium", "large"], "default_size": "medium", "containers": ["cup", "bottle", "can"], "volumes": [{"id": "20oz", "name": "20 ounce", "aliases": ["20oz", "20 oz", "20 fl ounce"]}], "customizations": [{"id": "ice", "name": "ice", "amounts": ["regular", "extra", "light"]}]},
+    {"id": "water", "name": "water", "aliases": ["tap water", "bottle of water", "cup of water"], "customizations": []},
+    {"id": "crunchwrap_supreme", "name": "crunchwrap supreme", "aliases": ["crunch wrap supreme", "crunch wraps supremes"], "customizations": []},
+    {"id": "cheesy_roll_up", "name": "cheesy roll up", "aliases": ["cheesy rollup"], "customizations": []}
+  ]
+}

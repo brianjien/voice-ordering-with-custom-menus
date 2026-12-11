@@ -1,110 +1,28 @@
 {
   "id": "mcdonalds-us-sample",
+  "source": "Sample US menu for the project, not live local availability or an exhaustive catalog.",
+  "source_url": "https://www.mcdonalds.com/us/en-us/full-menu.html",
   "items": [
-    {
-      "id": "big_mac",
-      "name": "Big Mac",
-      "aliases": [
-        "big mac burger"
-      ],
-      "customizations": [
-        {
-          "id": "pickle",
-          "name": "pickles",
-          "actions": [
-            "remove"
-          ]
-        },
-        {
-          "id": "onion",
-          "name": "onions",
-          "actions": [
-            "remove"
-          ]
-        },
-        {
-          "id": "lettuce",
-          "name": "lettuce",
-          "actions": [
-            "remove"
-          ]
-        },
-        {
-          "id": "cheese",
-          "name": "American cheese",
-          "aliases": [
-            "cheese"
-          ],
-          "actions": [
-            "remove"
-          ]
-        },
-        {
-          "id": "big_mac_sauce",
-          "name": "Mac sauce",
-          "aliases": [
-            "special sauce"
-          ],
-          "actions": [
-            "remove"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "quarter_pounder_with_cheese",
-      "name": "Quarter Pounder with Cheese",
-      "aliases": [
-        "quarter pounder",
-        "quarter pounder cheeseburger"
-      ],
-      "customizations": [
-        {
-          "id": "cheese",
-          "name": "cheese",
-          "actions": [
-            "remove"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "chicken_mcnuggets_10",
-      "name": "10 Piece Chicken McNuggets",
-      "aliases": [
-        "ten piece chicken mcnuggets",
-        "10 piece mcnuggets",
-        "ten piece mcnuggets"
-      ]
-    },
-    {
-      "id": "fries",
-      "name": "French Fries",
-      "aliases": [
-        "fries",
-        "fry",
-        "world famous fries"
-      ],
-      "sizes": [
-        "small",
-        "medium",
-        "large"
-      ],
-      "default_size": "medium"
-    },
-    {
-      "id": "coca_cola",
-      "name": "Coca-Cola",
-      "aliases": [
-        "coca cola",
-        "coke"
-      ],
-      "sizes": [
-        "small",
-        "medium",
-        "large"
-      ],
-      "default_size": "medium"
-    }
+    {"id": "big_mac", "name": "Big Mac", "aliases": ["big mac burger"], "customizations": [{"id": "pickle", "name": "pickles", "actions": ["remove"]}, {"id": "onion", "name": "onions", "actions": ["remove"]}, {"id": "lettuce", "name": "lettuce", "actions": ["remove"]}, {"id": "cheese", "name": "American cheese", "aliases": ["cheese"], "actions": ["remove"]}, {"id": "big_mac_sauce", "name": "Mac sauce", "aliases": ["special sauce"], "actions": ["remove"]}]},
+    {"id": "quarter_pounder_with_cheese", "name": "Quarter Pounder with Cheese", "aliases": ["quarter pounder", "quarter pounder cheeseburger"], "customizations": [{"id": "cheese", "name": "cheese", "actions": ["remove"]}]},
+    {"id": "chicken_mcnuggets_10", "name": "10 Piece Chicken McNuggets", "aliases": ["ten piece chicken mcnuggets", "10 piece mcnuggets", "ten piece mcnuggets"]},
+    {"id": "fries", "name": "French Fries", "aliases": ["fries", "fry", "world famous fries"], "sizes": ["small", "medium", "large"], "default_size": "medium"},
+    {"id": "coca_cola", "name": "Coca-Cola", "aliases": ["coca cola", "coke"], "sizes": ["small", "medium", "large"], "default_size": "medium"},
+    {"id": "sausage_mcmuffin", "name": "Sausage McMuffin", "aliases": ["sausage mcmuffins"]},
+    {"id": "egg_mcmuffin", "name": "Egg McMuffin", "aliases": []},
+    {"id": "mcchicken", "name": "McChicken", "aliases": []},
+    {"id": "mccrispy", "name": "McCrispy", "aliases": []},
+    {"id": "hamburger", "name": "Hamburger", "aliases": ["burger"]},
+    {"id": "cheeseburger", "name": "Cheeseburger", "aliases": []},
+    {"id": "mcdouble", "name": "McDouble", "aliases": []},
+    {"id": "filet_o_fish", "name": "Filet-O-Fish", "aliases": ["filet o fish"]},
+    {"id": "happy_meal", "name": "Happy Meal", "aliases": []},
+    {"id": "coffee", "name": "coffee", "aliases": ["premium roast coffee"], "sizes": ["small", "medium", "large"], "customizations": [{"id": "milk", "name": "milk"}, {"id": "sugar", "name": "sugar"}, {"id": "cream", "name": "cream"}]},
+    {"id": "latte", "name": "latte", "sizes": ["small", "medium", "large"], "default_size": "medium", "styles": ["hot", "iced"], "customizations": [{"id": "sugar", "name": "sugar", "amounts": ["regular", "extra", "light"]}, {"id": "milk", "name": "milk"}]},
+    {"id": "iced_caramel_macchiato", "name": "iced caramel macchiato", "aliases": [], "sizes": ["small", "medium", "large"], "customizations": [{"id": "milk", "name": "milk"}, {"id": "caramel", "name": "caramel"}, {"id": "sugar", "name": "sugar"}]},
+    {"id": "water", "name": "water", "aliases": ["tap water", "bottle of water", "cup of water"], "customizations": []},
+    {"id": "diet_coke", "name": "diet coke", "aliases": [], "sizes": ["small", "medium", "large"], "customizations": []},
+    {"id": "hash_browns", "name": "Hash Browns", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "lightly_crisped", "name": "Lightly Crisped"}, {"id": "regular", "name": "Regular"}, {"id": "extra_crispy", "name": "Extra Crispy"}, {"id": "well_done", "name": "Well Done"}, {"id": "regular_salt", "name": "Regular Salt"}, {"id": "light_salt", "name": "Light Salt"}, {"id": "cajun_seasoning", "name": "Cajun Seasoning"}, {"id": "ketchup", "name": "Ketchup"}, {"id": "hot_sauce", "name": "Hot Sauce"}, {"id": "ranch", "name": "Ranch"}, {"id": "chipotle_mayo", "name": "Chipotle Mayo"}]},
+    {"id": "apple_slices", "name": "apple slices", "aliases": [], "customizations": []}
   ]
 }
