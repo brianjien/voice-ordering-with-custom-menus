@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Order</title>
+  <style>
+    :root {
+      font-family: "Avenir Next", system-ui, sans-serif;
+      color: #1b2a24;
+      background: #edf2ee;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .shell { width: min(1080px, calc(100% - 48px)); margin: 0 auto; }
+    .workspace {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start; gap: 22px; margin: 56px auto;
+    }
+    .panel { border-radius: 22px; min-width: 0; padding: 32px; }
+    .recorder {
+      min-height: 424px; color: #f5fbf6; background: #1a3028;
+      border: 1px solid #29473a; display: flex; flex-direction: column;
+    }
+    h1, h2 { margin: 0; font-weight: 750; letter-spacing: -0.035em; }
+    h1 { font-size: clamp(2rem, 4.6vw, 3.15rem); line-height: 1.04; }
+    h2 { font-size: 1.55rem; line-height: 1.2; }
+    .hint { color: #c3d6c9; margin: 12px 0 0; line-height: 1.55; }
+    .waveform {
+      height: 97px; display: flex; gap: 6px; align-items: center;
+      justify-content: center; margin: 26px 0 18px;
+      border-top: 1px solid #4a6157; border-bottom: 1px solid #4a6157;
+    }
+    .waveform i {
+      width: 5px; height: var(--height); border-radius: 4px; background: #83a993;
+      opacity: 0.72;
+    }
+    .recorder[data-recording="true"] .waveform i {
+      background: #cdf49f; opacity: 1;
+      animation: pulse 0.8s ease-in-out alternate infinite;
+      animation-delay: var(--delay);
+    }
+    @keyframes pulse { from { transform: scaleY(0.55); } to { transform: scaleY(1.25); } }
+    .choices {
+      display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 12px; margin-top: 22px;
+    }
+    .choice { min-width: 0; }
+    .choice label { display: block; margin-bottom: 6px; color: #d7e9dc; font-size: 0.9rem; font-weight: 650; }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: ""; width: 7px; height: 7px; position: absolute; right: 15px;
+      top: 17px; border-right: 2px solid #bfdbca; border-bottom: 2px solid #bfdbca;
+      transform: rotate(45deg); pointer-events: none;
+    }
+    .choice select {
+      appearance: none; width: 100%; min-height: 45px; background: #2a4539;
+      color: #f5fbf6; border: 1px solid #5a7666; border-radius: 8px;
+      padding: 0 30px 0 10px; font: inherit; font-size: 0.92rem;
+    }
+    .choice select:focus-visible { outline: 2px solid #caf299; outline-offset: 2px; }
+    .choice select:disabled { opacity: 0.68; }
+    .order-source { color: #53665a; margin: 8px 0 0; font-size: 0.92rem; }
+    .controls { display: flex; gap: 16px; align-items: center; }
+    button {
+      display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+      min-height: 51px; border: 0; border-radius: 12px; padding: 0 17px;
+      background: #caf299; color: #172c22; font: inherit; font-weight: 750;
+    }
+    button:hover:not(:disabled) { background: #dcfab9; }
+    button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    button:disabled { opacity: 0.64; cursor: wait; }
+    .record-mark { width: 10px; height: 10px; background: currentColor; border-radius: 50%; }
+    .recorder[data-recording="true"] .record-mark { border-radius: 2px; }
+    .timer { font-variant-numeric: tabular-nums; color: #d3e5d8; }
+    .status { color: #c3d6c9; min-height: 2.7em; margin: 16px 0 0; line-height: 1.35; }
+    .status[data-error="true"] { color: #ffd3b9; }
+    .receipt { min-height: 424px; background: #ffffff; border: 1px solid #d5e0d7; }
+    .receipt-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .badge {
+      background: #e1f2d7; color: #264c30; padding: 5px 9px; border-radius: 7px;
+      font-weight: 700; font-size: 0.85rem;
+    }
+    .badge[data-review="true"] { color: #6b4313; background: #faeac9; }
+    .empty { color: #52645a; line-height: 1.55; padding: 23px 0 18px; }
+    .lines, .questions { padding: 0; margin: 22px 0; list-style: none; }
+    .order-line {
+      display: grid; grid-template-columns: 42px minmax(0, 1fr);
+      align-items: start; gap: 12px; border-top: 1px solid #e0e8e1; padding: 14px 0;
+    }
+    .quantity {
+      text-align: center; padding: 4px 6px; border-radius: 7px;
+      background: #edf3eb; color: #2f5038; font-variant-numeric: tabular-nums;
+    }
+    .item-name, .item-detail { margin: 0; overflow-wrap: anywhere; }
+    .item-name { font-weight: 750; }
+    .item-detail { color: #53665a; margin-top: 4px; font-size: 0.94rem; }
+    .questions {
+      border-left: 3px solid #d1a955; background: #fcf6e8; padding: 9px 13px;
+      color: #58401f; font-size: 0.95rem;
+    }
+    .questions li + li { margin-top: 7px; }
+    .transcript {
+      margin: 0; border-top: 1px solid #dce7de; padding: 17px 0 0;
+    }
+    .transcript h3 { margin: 0 0 6px; color: #42584a; font-size: 0.9rem; }
+    .transcript p { color: #42584a; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    @media (max-width: 720px) {
+      .shell { width: calc(100% - 28px); }
+      .workspace { grid-template-columns: 1fr; gap: 15px; margin: 25px auto; }
+      .panel { padding: 24px; min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .recorder[data-recording="true"] .waveform i { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell workspace">
+    <section class="panel recorder" id="recording-panel" aria-labelledby="recording-title">
+      <h1 id="recording-title">Record an order</h1>
+      <p class="hint">Say a short order, then stop recording to review it.</p>
+      <div class="choices">
+        <div class="choice">
+          <label for="menu-select">Menu</label>
+          <div class="select-wrap"><select id="menu-select" disabled><option>Loading…</option></select></div>
+        </div>
+        <div class="choice">
+          <label for="backend-select">Order model</label>
+          <div class="select-wrap"><select id="backend-select" disabled><option>Loading…</option></select></div>
+        </div>
+      </div>
+      <div class="waveform" aria-hidden="true">
+        <i style="--height: 12px; --delay: -0.1s"></i>
+        <i style="--height: 21px; --delay: -0.3s"></i>
+        <i style="--height: 31px; --delay: -0.5s"></i>
+        <i style="--height: 19px; --delay: -0.1s"></i>
+        <i style="--height: 41px; --delay: -0.4s"></i>
+        <i style="--height: 53px; --delay: -0.2s"></i>
+        <i style="--height: 28px; --delay: -0.6s"></i>
+        <i style="--height: 62px; --delay: -0.3s"></i>
+        <i style="--height: 36px; --delay: -0.5s"></i>
+        <i style="--height: 51px; --delay: -0.2s"></i>
+        <i style="--height: 26px; --delay: -0.4s"></i>
+        <i style="--height: 17px; --delay: -0.6s"></i>
+        <i style="--height: 31px; --delay: -0.1s"></i>
+        <i style="--height: 12px; --delay: -0.3s"></i>
+      </div>
+      <div class="controls">
+        <button id="record" type="button" disabled><span class="record-mark" aria-hidden="true"></span><span id="record-label">Start recording</span></button>
+        <span id="timer" class="timer" aria-hidden="true" hidden>00:00</span>
+      </div>
+      <p id="status" class="status" role="status">Ready when you are.</p>
+    </section>
+
+    <section class="panel receipt" aria-labelledby="order-title">
+      <div class="receipt-header">
+        <h2 id="order-title">Order preview</h2>
+        <span id="order-badge" class="badge" hidden></span>
+      </div>
+      <p id="order-source" class="order-source" hidden></p>
+      <p id="empty" class="empty">Your items and customizations will appear here.</p>
+      <ul id="lines" class="lines" aria-label="Order items" hidden></ul>
+      <ul id="questions" class="questions" aria-label="Clarification questions" hidden></ul>
+      <section id="transcript" class="transcript" hidden>
+        <h3>Transcript</h3>
+        <p id="transcript-text"></p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const el = id => document.getElementById(id);
+    const button = el("record");
+    const panel = el("recording-panel");
+    const status = el("status");
+    const timer = el("timer");
+    const lines = el("lines");
+    const questions = el("questions");
+    const badge = el("order-badge");
+    const menuSelect = el("menu-select");
+    const backendSelect = el("backend-select");
+    let recorder;
+    let stream;
+    let timerId;
+
+    function setStatus(message, error = false) {
+      status.textContent = message;
+      status.dataset.error = String(error);
+    }
+
+    async function loadOptions() {
+      try {
+        const response = await fetch("/api/options");
+        if (!response.ok) throw new Error("Could not load menus and models.");
+        const options = await response.json();
+        menuSelect.replaceChildren(...options.menus.map(menu => new Option(menu.label, menu.id)));
+        backendSelect.replaceChildren(...options.backends.map(model => {
+          const option = new Option(model.label + (model.available ? "" : " (unavailable)"), model.id);
+          option.disabled = !model.available;
+          return option;
+        }));
+        menuSelect.value = options.default_menu;
+        const model = options.backends.find(candidate => candidate.available);
+        if (!model) throw new Error("The demo needs a trained BERT or CRF model.");
+        backendSelect.value = model.id;
+        menuSelect.disabled = false;
+        backendSelect.disabled = false;
+        button.disabled = false;
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    }
+
+    function restoreControls() {
+      clearInterval(timerId);
+      stream?.getTracks().forEach(track => track.stop());
+      stream = null;
+      recorder = null;
+      panel.dataset.recording = "false";
+      timer.hidden = true;
+      el("record-label").textContent = "Start recording";
+      menuSelect.disabled = false;
+      backendSelect.disabled = false;
+      button.disabled = false;
+    }
+
+    function resetOrder() {
+      lines.replaceChildren();
+      questions.replaceChildren();
+      for (const element of [lines, questions, badge, el("transcript"), el("order-source")]) element.hidden = true;
+      el("empty").hidden = false;
+      el("empty").textContent = "Your items and customizations will appear here.";
+    }
+
+    function renderOrder(order) {
+      el("order-source").textContent = order.menu_name + " with " + order.backend.toUpperCase();
+      el("order-source").hidden = false;
+      const items = order.lines || [];
+      lines.replaceChildren();
+      for (const item of items) {
+        const row = document.createElement("li");
+        row.className = "order-line";
+        const qty = document.createElement("span");
+        qty.className = "quantity";
+        qty.textContent = item.quantity == null ? "?" : item.quantity + "×";
+        const description = document.createElement("div");
+        const name = document.createElement("p");
+        name.className = "item-name";
+        name.textContent = item.display_name;
+        description.append(name);
+
+        const details = [item.size, item.style].filter(value => value && value !== "not mentioned");
+        for (const option of item.customizations || []) {
+          if (option.display_name) {
+            const action = option.action === "remove" ? "No" : option.amount === "extra" ? "Extra" : "Add";
+            details.push(action + " " + option.display_name);
+          }
+        }
+        if (details.length) {
+          const detail = document.createElement("p");
+          detail.className = "item-detail";
+          detail.textContent = details.join(" · ");
+          description.append(detail);
+        }
+        row.append(qty, description);
+        lines.append(row);
+      }
+      lines.hidden = items.length === 0;
+      const empty = el("empty");
+      empty.hidden = items.length > 0;
+      empty.textContent = "The recording did not produce any order items.";
+
+      const clarification = order.clarifications || [];
+      for (const message of clarification) {
+        const question = document.createElement("li");
+        question.textContent = message.question;
+        questions.append(question);
+      }
+      questions.hidden = clarification.length === 0;
+      badge.hidden = items.length === 0 && !order.needs_clarification;
+      badge.textContent = order.needs_clarification ? "Needs clarification" : "Ready to review";
+      badge.dataset.review = String(order.needs_clarification);
+      el("transcript-text").textContent = order.transcription.text;
+      el("transcript").hidden = false;
+    }
+
+    button.addEventListener("click", async () => {
+      if (recorder?.state === "recording") {
+        button.disabled = true;
+        recorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        setStatus("This browser cannot record audio here. Open the local URL in a browser with microphone support.", true);
+        return;
+      }
+
+      const selection = new URLSearchParams({menu: menuSelect.value, backend: backendSelect.value});
+      button.disabled = true;
+      menuSelect.disabled = true;
+      backendSelect.disabled = true;
+      setStatus("Allow microphone access to start.");
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({audio: true});
+        recorder = new MediaRecorder(stream);
+        const current = recorder;
+        const chunks = [];
+        let failed = false;
+        current.addEventListener("dataavailable", event => {
+          if (event.data.size) chunks.push(event.data);
+        });
+        current.addEventListener("error", () => {
+          failed = true;
+          restoreControls();
+          setStatus("Recording failed. Try again.", true);
+        });
+        current.addEventListener("stop", async () => {
+          if (failed) return;
+          button.disabled = true;
+          stream.getTracks().forEach(track => track.stop());
+          stream = null;
+          clearInterval(timerId);
+          panel.dataset.recording = "false";
+          setStatus("Transcribing and preparing your order…");
+          const audio = new Blob(chunks, {type: current.mimeType || chunks[0]?.type || "audio/webm"});
+          try {
+            if (!audio.size) throw new Error("The recording was empty. Try again.");
+            const response = await fetch("/api/order?" + selection, {method: "POST", body: audio});
+            const order = await response.json();
+            if (!response.ok) throw new Error(order.error || "Could not process the order.");
+            renderOrder(order);
+            setStatus(order.needs_clarification ? "Review the questions in your order." : "Recording processed.");
+          } catch (error) {
+            setStatus(error.message, true);
+          } finally {
+            restoreControls();
+          }
+        });
+
+        resetOrder();
+        current.start();
+        panel.dataset.recording = "true";
+        el("record-label").textContent = "Stop recording";
+        timer.textContent = "00:00";
+        timer.hidden = false;
+        const start = Date.now();
+        timerId = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - start) / 1000);
+          timer.textContent = String(Math.floor(elapsed / 60)).padStart(2, "0") + ":" + String(elapsed % 60).padStart(2, "0");
+        }, 250);
+        setStatus("Recording…");
+        button.disabled = false;
+      } catch (error) {
+        restoreControls();
+        const message = error.name === "NotAllowedError"
+          ? "Microphone permission was denied. Allow it in your browser and try again."
+          : "Could not start the microphone. Check that a microphone is available.";
+        setStatus(message, true);
+      }
+    });
+
+    loadOptions();
+  </script>
+</body>
+</html>

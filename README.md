@@ -106,3 +106,25 @@ Test a recording:
 python -m voice_ordering order --menu menus/pizza.json --model artifacts/crf_v4/model.crfsuite \
   --audio order.wav --whisper-model large-v3-turbo --device cuda --compute-type int8_float16 --no-vad
 ```
+
+## Local voice demo
+
+Run the demo from the project root with a trained BERT checkpoint in
+`artifacts/bert/model`. In the BERT virtual environment, install the speech
+runtime and start the local server.
+
+```bash
+python -m pip install faster-whisper==1.2.1 av==16.1.0
+python -m voice_ordering.web_demo
+```
+
+Open [Voice Order](http://127.0.0.1:8765/), select a menu and BERT or CRF,
+then allow microphone access and record a short order. The McDonald's sample
+menu supports "One Big Mac without pickles and two large fries." Add a menu
+JSON file to `menus/` and restart the server to include it in the list. Use
+`--menu` to select the initial menu.
+
+
+```bash
+python -m voice_ordering train --augment --output artifacts/crf_v4
+```
