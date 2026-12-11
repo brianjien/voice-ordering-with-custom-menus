@@ -1,0 +1,11 @@
+{
+  "id": "dominos-sample",
+  "source": "Limited project sample inspired by this restaurant; not a verified local menu or full availability list.",
+  "source_url": "https://www.dominos.com/en/pages/order/menu",
+  "items": [
+    {"id": "pizza", "name": "pizza", "aliases": ["pie"], "sizes": ["small", "medium", "large"], "default_size": "medium", "styles": [{"id": "thin_crust", "name": "thin crust"}, {"id": "deep_dish", "name": "deep dish"}, "vegetarian"], "customizations": [{"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]}, {"id": "onion", "name": "onions"}, {"id": "pepperoni", "name": "pepperoni"}, {"id": "mushroom", "name": "mushrooms"}, {"id": "ham", "name": "ham"}, {"id": "pepper", "name": "peppers"}, {"id": "olive", "name": "black olives", "aliases": ["olives"]}, {"id": "bacon", "name": "bacon", "available": false}]},
+    {"id": "garlic_bread", "name": "Garlic Bread", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "mozzarella", "name": "Mozzarella"}, {"id": "parmesan", "name": "Parmesan"}]},
+    {"id": "coke", "name": "coke", "aliases": ["coca cola"], "sizes": ["small", "medium", "large"], "default_size": "medium", "containers": ["cup", "bottle", "can"], "volumes": [{"id": "20oz", "name": "20 ounce", "aliases": ["20oz", "20 oz", "20 fl ounce"]}], "customizations": [{"id": "ice", "name": "ice", "amounts": ["regular", "extra", "light"]}]},
+    {"id": "water", "name": "water", "aliases": ["tap water", "bottle of water", "cup of water"], "customizations": []}
+  ]
+}

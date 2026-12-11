@@ -3,6 +3,7 @@
 import json
 
 from .orders import structure_order
+from .menu import NOT_MENTIONED
 from .text import tokenize
 
 
@@ -10,7 +11,8 @@ def canonical_order(lines):
     """Normalize line and customization order."""
     normalized = {}
     for line in lines:
-        if not isinstance(line.get("menu_item_id"), str) or type(line.get("quantity")) is not int or line["quantity"] <= 0:
+        count = line.get("quantity")
+        if not isinstance(line.get("menu_item_id"), str) or not (count == NOT_MENTIONED or type(count) is int and count > 0):
             raise ValueError("Canonical orders need menu IDs and positive integer quantities")
         customizations = [{**option, **({"amount": option.get("amount", "regular")} if option.get("action") == "add" else {})} for option in line.get("customizations", [])]
         entry = {"menu_item_id": line["menu_item_id"], "size": line.get("size"),
@@ -20,10 +22,18 @@ def canonical_order(lines):
                 entry[field] = line[field]
         if line.get("excluded_styles"):
             entry["excluded_styles"] = sorted(line["excluded_styles"])
+        for field in ("options", "excluded_options"):
+            if line.get(field):
+                entry[field] = {key: sorted(value) if isinstance(value, list) else value for key, value in line[field].items()}
+        if count == NOT_MENTIONED:
+            entry["quantity"] = count
         key = json.dumps(entry, sort_keys=True)
         if key not in normalized:
             normalized[key] = {**entry, "quantity": 0}
-        normalized[key]["quantity"] += line["quantity"]
+        if count == NOT_MENTIONED:
+            normalized[key]["quantity"] = count
+        else:
+            normalized[key]["quantity"] += count
     return [normalized[key] for key in sorted(normalized)]
 
 
@@ -46,12 +56,20 @@ def evaluate_orders(rows, menu, tagger=None, predictions=None):
             tags = prediction["predicted"]
         else:
             tags = tagger.tag(tokens)
-        order = structure_order(tokens, tags, menu)
-        correct = not order["needs_clarification"] and canonical_order(order["lines"]) == canonical_order(row["lines"])
-        results.append({"id": row["id"], "correct": correct, "reference": row["lines"], "predicted": order})
+        order = structure_order(tokens, tags, menu, tagger)
+        reference = canonical_order(row["lines"])
+        try:
+            slots_correct = canonical_order(order["lines"]) == reference
+        except ValueError:
+            slots_correct = False
+        parse_correct = slots_correct and order["needs_clarification"] == row.get("needs_clarification", False)
+        correct = not order["needs_clarification"] and slots_correct
+        results.append({"id": row["id"], "correct": correct, "parse_correct": parse_correct, "reference": row["lines"], "predicted": order})
     return {
         "examples": len(results),
         "exact_order_accuracy": sum(row["correct"] for row in results) / len(results),
+        "exact_parse_accuracy": sum(row["parse_correct"] for row in results) / len(results),
+        "output_contract": "explicit-missing-fields-v2; complete orders and correct clarification decisions scored separately",
         "clarification_rate": sum(row["predicted"]["needs_clarification"] for row in results) / len(results),
         "evaluation_type": "hand-authored text development examples",
         "results": results,

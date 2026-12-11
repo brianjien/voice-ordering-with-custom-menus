@@ -99,6 +99,11 @@ class SpeechTests(unittest.TestCase):
                 self.assertEqual(len(result["segments"]), 2)
                 self.assertEqual(result["duration_seconds"], 4)
             self.assertEqual(factory.call_count, 1)
+            self.assertEqual(factory.call_args.kwargs["compute_type"], "int8")
+            self.assertFalse(engine.transcribe.call_args.kwargs["vad_filter"])
+            with patch("ctranslate2.get_cuda_device_count", return_value=1):
+                WhisperTranscriber(device="cuda").transcribe(path)
+            self.assertEqual(factory.call_args.kwargs["compute_type"], "int8_float16")
             engine.hf_tokenizer = SimpleNamespace(encode=lambda text, **kwargs: SimpleNamespace(ids=text.split()))
             menu = Menu({"id": "vocabulary", "items": [{"id": "pizza", "name": "Hawaiian Pizza"}]})
             transcriber.transcribe(path, menu=menu)
@@ -120,6 +125,8 @@ class SpeechTests(unittest.TestCase):
             self.assertFalse(result["menu_hints"])
             self.assertIsNone(engine.transcribe.call_args.kwargs["hotwords"])
             self.assertEqual(repetition_score("one burger uh no make it two burgers"), 0)
+            self.assertGreater(repetition_score("biryani " * 6), 0)
+            self.assertEqual(repetition_score("no no no no one burger"), 0)
             engine.transcribe.side_effect = ValueError("Invalid audio")
             with self.assertRaisesRegex(ValueError, "Invalid audio"):
                 transcriber.transcribe(path)
@@ -236,7 +243,7 @@ class SpeechTests(unittest.TestCase):
                     self.assertEqual(result["needs_clarification"], clarification)
                     loader.assert_called_once_with(backend, None)
                     if not clarification:
-                        self.assertEqual([(line["menu_item_id"], line["quantity"], line["size"]) for line in result["lines"]], [("burger", 2, None), ("fries", 1, "large")])
+                        self.assertEqual([(line["menu_item_id"], line["quantity"], line["size"]) for line in result["lines"]], [("burger", 2, "not mentioned"), ("fries", 1, "large")])
                     if not text:
                         self.assertEqual(result["lines"], [])
                         loader.return_value.tag.assert_not_called()

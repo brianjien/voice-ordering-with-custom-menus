@@ -1,0 +1,17 @@
+{
+  "id": "coffee-demo",
+  "source": "Synthetic sample food-category menu for the project; not live restaurant availability.",
+  "items": [
+    {"id": "latte", "name": "latte", "sizes": ["small", "medium", "large"], "default_size": "medium", "styles": ["hot", "iced"], "customizations": [{"id": "sugar", "name": "sugar", "amounts": ["regular", "extra", "light"]}, {"id": "milk", "name": "milk"}]},
+    {"id": "latte_hot", "name": "Latte (Hot)", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "whole_milk", "name": "Whole Milk"}, {"id": "2", "name": "2%"}, {"id": "oat_milk", "name": "Oat Milk"}, {"id": "almond_milk", "name": "Almond Milk"}, {"id": "unsweetened", "name": "Unsweetened"}, {"id": "lightly_sweet", "name": "Lightly Sweet"}, {"id": "sweet", "name": "Sweet"}, {"id": "vanilla", "name": "Vanilla"}, {"id": "caramel", "name": "Caramel"}, {"id": "hazelnut", "name": "Hazelnut"}, {"id": "mocha", "name": "Mocha"}]},
+    {"id": "latte_iced", "name": "Latte (Iced)", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "whole_milk", "name": "Whole Milk"}, {"id": "2", "name": "2%"}, {"id": "oat_milk", "name": "Oat Milk"}, {"id": "almond_milk", "name": "Almond Milk"}, {"id": "unsweetened", "name": "Unsweetened"}, {"id": "lightly_sweet", "name": "Lightly Sweet"}, {"id": "sweet", "name": "Sweet"}, {"id": "vanilla", "name": "Vanilla"}, {"id": "caramel", "name": "Caramel"}, {"id": "hazelnut", "name": "Hazelnut"}, {"id": "mocha", "name": "Mocha"}]},
+    {"id": "espresso", "name": "Espresso", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "single", "name": "Single"}, {"id": "double", "name": "Double"}, {"id": "triple", "name": "Triple"}]},
+    {"id": "iced_caramel_macchiato", "name": "iced caramel macchiato", "aliases": [], "sizes": ["small", "medium", "large"], "customizations": [{"id": "milk", "name": "milk"}, {"id": "caramel", "name": "caramel"}, {"id": "sugar", "name": "sugar"}]},
+    {"id": "americano", "name": "americano", "aliases": [], "sizes": ["small", "medium", "large"], "customizations": []},
+    {"id": "coffee", "name": "coffee", "aliases": ["premium roast coffee"], "sizes": ["small", "medium", "large"], "customizations": [{"id": "milk", "name": "milk"}, {"id": "sugar", "name": "sugar"}, {"id": "cream", "name": "cream"}]},
+    {"id": "fries", "name": "fries", "aliases": ["french fries", "fry"], "sizes": ["small", "medium", "large"], "default_size": "medium", "customizations": [{"id": "salt", "name": "salt", "amounts": ["regular", "extra", "light"]}, {"id": "cheese", "name": "cheese"}]},
+    {"id": "coke", "name": "coke", "aliases": ["coca cola"], "sizes": ["small", "medium", "large"], "default_size": "medium", "containers": ["cup", "bottle", "can"], "volumes": [{"id": "20oz", "name": "20 ounce", "aliases": ["20oz", "20 oz", "20 fl ounce"]}], "customizations": [{"id": "ice", "name": "ice", "amounts": ["regular", "extra", "light"]}]},
+    {"id": "water", "name": "water", "aliases": ["tap water", "bottle of water", "cup of water"], "customizations": []},
+    {"id": "iced_tea", "name": "Iced Tea", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "unsweetened", "name": "Unsweetened"}, {"id": "sweetened", "name": "Sweetened"}, {"id": "half_sweet", "name": "Half Sweet"}]}
+  ]
+}

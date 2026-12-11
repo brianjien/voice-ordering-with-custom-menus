@@ -7,6 +7,8 @@ from voice_ordering.menu import Menu
 from voice_ordering.order_evaluation import canonical_order, evaluate_orders
 from voice_ordering.orders import structure_order
 from voice_ordering.text import tokenize
+from voice_ordering.conversation import OrderSession
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,15 +26,15 @@ class OrderTests(unittest.TestCase):
         for row in read_jsonl(ROOT / "data/order_dev.jsonl"):
             with self.subTest(text=row["text"]):
                 result = self.parse(row["text"])
-                self.assertFalse(result["needs_clarification"], result["issues"])
+                self.assertEqual(result["needs_clarification"], row["needs_clarification"], result["issues"])
                 self.assertEqual(canonical_order(result["lines"]), canonical_order(row["lines"]))
-        for text, labels in [("one large pizza", {"large": "B-ITEM"}), ("one pizza with onions", {"onions": "B-ITEM"}), ("one pepperoni and ham pizza", {"pepperoni": "B-ITEM", "and": "I-ITEM", "ham": "I-ITEM"})]:
+        for text, labels in [("one large pizza", {"large": "B-ITEM"}), ("one large pizza with onions", {"onions": "B-ITEM"}), ("one large pepperoni and ham pizza", {"pepperoni": "B-ITEM", "and": "I-ITEM", "ham": "I-ITEM"})]:
             with self.subTest(text=text):
                 self.assertFalse(self.parse(text, labels)["needs_clarification"])
         result = self.parse("one burger with two large fries")
         self.assertEqual([line["quantity"] for line in result["lines"]], [1, 2])
         self.assertFalse(result["needs_clarification"], result["issues"])
-        result = self.parse("one pizza without onions or peppers and one burger")
+        result = self.parse("one large pizza without onions or peppers and one burger")
         self.assertFalse(result["needs_clarification"], result["issues"])
         self.assertEqual([option["action"] for option in result["lines"][0]["customizations"]], ["remove", "remove"])
         for text in ("May I please have one burger", "Hi sir, we will have one burger", "Let me read it. One burger"):
@@ -59,7 +61,7 @@ class OrderTests(unittest.TestCase):
                 self.assertFalse(result["needs_clarification"], result["issues"])
                 self.assertEqual([line["menu_item_id"] for line in result["lines"]], [expected])
         for text in ("green curry", "cheeseburger"):
-            self.assertIn("ambiguous_item", {issue["code"] for issue in self.parse(text, menu=menu)["issues"]})
+            self.assertIn("missing_variant", {issue["code"] for issue in self.parse(text, menu=menu)["issues"]})
         split = Menu({"id": "split", "items": [{"id": word, "name": word} for word in ("pizza", "salad", "pizza salad")]})
         self.assertEqual([line["menu_item_id"] for line in self.parse("pizza, salad", menu=split)["lines"]], ["pizza", "salad"])
         self.assertEqual([line["menu_item_id"] for line in self.parse("pizza salad", menu=split)["lines"]], ["pizza salad"])
@@ -77,7 +79,7 @@ class OrderTests(unittest.TestCase):
             for labels in ({}, dict.fromkeys(words, "B-NUMBER")):
                 with self.subTest(text=text, labels=labels):
                     result = self.parse(text, labels)
-                    self.assertFalse(result["needs_clarification"], result["issues"])
+                    self.assertTrue(all(issue["code"] == "missing_size" for issue in result["issues"]), result["issues"])
                     self.assertEqual([line["quantity"] for line in result["lines"]], counts)
                     if option:
                         self.assertEqual(result["lines"][0]["customizations"], [{"option_id": option, "action": "add"}])
@@ -98,7 +100,7 @@ class OrderTests(unittest.TestCase):
             ("pizza with ham or pepperoni", {}, "alternative_customizations"),
             ("pizza and burger both without onions", {}, "ambiguous_shared_details"),
             ("burger and sushi", {}, "unrecognized_text"),
-            ("some pizzas", {}, "unrecognized_text"),
+            ("some pizzas", {}, "missing_quantity"),
             ("pizza without", {}, "incomplete_customization"),
             ("burger with", {}, "incomplete_customization"),
             ("no burgers", {}, "incomplete_customization"),
@@ -159,6 +161,30 @@ class OrderTests(unittest.TestCase):
             with self.subTest(menu=data), self.assertRaises(ValueError):
                 Menu(data)
 
+    def test_missing_required_fields(self):
+        result = self.parse("one pizza")
+        self.assertEqual(result["lines"][0]["size"], "not mentioned")
+        self.assertEqual(result["clarifications"][0]["question"], "Which size would you like?")
+        self.assertFalse(self.parse("one burger")["needs_clarification"])
+        menu = Menu({"id": "required", "items": [{"id": "sandwich", "name": "sandwich",
+                     "required_fields": ["quantity", "style"], "styles": ["toasted", "cold"],
+                     "option_groups": [{"id": "bread", "required": True, "choices": ["wheat", "white"]}]}]})
+        result = self.parse("sandwich", menu=menu)
+        self.assertEqual({q["field"] for q in result["clarifications"]}, {"quantity", "style", "bread"})
+        self.assertEqual(result["lines"][0]["options"]["bread"], "not mentioned")
+        filled = self.parse("two toasted sandwiches with wheat", menu=menu)
+        self.assertFalse(filled["needs_clarification"], filled["issues"])
+        self.assertEqual(filled["lines"][0]["options"], {"bread": "wheat"})
+        conflict = self.parse("two toasted sandwiches with wheat and white", menu=menu)
+        self.assertIn("conflicting_option", {i["code"] for i in conflict["issues"]})
+        for text in ("two toasted sandwiches with wheat actually white", "two toasted sandwiches with wheat no make it white", "two toasted sandwiches with wheat change bread to white"):
+            changed = self.parse(text, menu=menu)
+            self.assertFalse(changed["needs_clarification"], changed["issues"])
+            self.assertEqual(changed["lines"][0]["options"]["bread"], "white")
+        excluded = self.parse("two toasted sandwiches without wheat", menu=menu)
+        self.assertEqual(excluded["lines"][0]["options"]["bread"], "not mentioned")
+        self.assertIn("bread", {q["field"] for q in excluded["clarifications"]})
+
     def test_order_metric(self):
         rows = read_jsonl(ROOT / "data/order_dev.jsonl")[:2]
         predictions = [{"id": row["id"], "tokens": tokenize(row["text"]), "predicted": ["O"] * len(tokenize(row["text"]))} for row in rows]
@@ -173,3 +199,162 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(evaluate_orders(wrong, self.menu, predictions=predictions)["exact_order_accuracy"], 0.5)
         with self.assertRaises(ValueError):
             evaluate_orders(rows, self.menu, predictions=predictions[:1])
+
+    def test_conversation_spans_and_intents(self):
+        expected = canonical_order(self.parse("one burger without onions")["lines"])
+        for text in ["Hi, how are you today? One burger without onions. I will pay by card. Thank you.",
+                     "one burger without onions. I have twenty dollars cash.",
+                     "one burger without onions. Sorry my car is loud.",
+                     "one burger without onions. Can I pay with cash for the pizza?"]:
+            result = self.parse(text)
+            self.assertFalse(result["needs_clarification"], result["issues"])
+            self.assertEqual(canonical_order(result["lines"]), expected)
+            self.assertTrue(result["ignored_spans"])
+        for text, status in [("Can I pay half with cash and half with card?", "non_order"),
+                             ("Thanks. Have a nice day.", "non_order"),
+                             ("Do you have pizza?", "menu_question"),
+                             ("two large please", "needs_context")]:
+            result = self.parse(text)
+            self.assertEqual(result["status"], status)
+            self.assertEqual(result["lines"], [])
+        query = self.parse("one burger and do you have fries?")
+        self.assertEqual([line["menu_item_id"] for line in query["lines"]], ["burger"])
+        self.assertEqual(query["status"], "needs_response")
+        self.assertEqual(query["responses"][0]["item_ids"], ["fries"])
+        for text in ("one burger, my child cannot have peanuts", "one burger. I'll pay cash and one sushi", "all burgers"):
+            self.assertTrue(self.parse(text)["needs_clarification"], text)
+        referred = self.parse("one burger. Do you have fries? I'll have those.")
+        self.assertIn("context_required", {issue["code"] for issue in referred["issues"]})
+        historical = self.parse("I had two pizzas yesterday. Today I'd like one burger.")
+        self.assertFalse(historical["needs_clarification"], historical["issues"])
+        self.assertEqual([(line["menu_item_id"], line["quantity"]) for line in historical["lines"]], [("burger", 1)])
+        allergy = self.parse("I had an allergic reaction to peanuts yesterday. One burger please.")
+        self.assertTrue(allergy["needs_clarification"])
+
+    def test_dialogue_session(self):
+        tagger = SimpleNamespace(tag=lambda words: ["O"] * len(words))
+        session = OrderSession(self.menu)
+        session.process("one pizza", tagger)
+        self.assertTrue(session.process("yes", tagger)["needs_clarification"])
+        session = OrderSession(self.menu, session.state())
+        self.assertTrue(session.process("not large", tagger)["needs_clarification"])
+        session.process("large without onions", tagger)
+        self.assertEqual(session.process("yes", tagger)["lines"][0]["customizations"], [{"option_id": "onion", "action": "remove"}])
+        self.assertFalse(session.process("I'll have that", tagger)["needs_clarification"])
+        order = session.process("make it two", tagger)
+        self.assertEqual([(line["quantity"], line["size"]) for line in order["lines"]], [(2, "large")])
+        session.process("and one burger with onions", tagger)
+        before = canonical_order(session.process("I'll pay with cash", tagger)["lines"])
+        self.assertEqual(canonical_order(session.process("thank you", tagger)["lines"]), before)
+        changed = session.process("change burger to one burger without onions", tagger)
+        self.assertFalse(changed["needs_clarification"], changed["issues"])
+        self.assertEqual(changed["lines"][1]["customizations"], [{"option_id": "onion", "action": "remove"}])
+        self.assertEqual(session.process("cancel the order", tagger)["lines"], [])
+        self.assertEqual(session.state()["utterance"], "")
+        session.process("one pizza", tagger)
+        self.assertEqual(session.process("redo the order", tagger)["lines"], [])
+        ambiguous = OrderSession(self.menu)
+        ambiguous.process("one pizza and fries", tagger)
+        pending = ambiguous.process("large", tagger)
+        self.assertTrue(pending["needs_clarification"])
+        self.assertTrue(all(line["size"] == "not mentioned" for line in pending["lines"]))
+        named = ambiguous.process("large for the fries", tagger)
+        self.assertEqual([line["size"] for line in named["lines"]], ["not mentioned", "large"])
+        self.assertEqual([q["line"] for q in named["clarifications"]], [1])
+        with self.assertRaises(ValueError):
+            OrderSession(self.menu, {"menu_id": "different", "utterance": "one pizza"})
+
+    def test_menu_question_followup_and_replacement(self):
+        tagger = SimpleNamespace(tag=lambda words: ["O"] * len(words))
+        session = OrderSession(self.menu)
+        session.process("one burger. Do you have fries?", tagger)
+        session = OrderSession(self.menu, session.state())
+        order = session.process("I'll have those", tagger)
+        self.assertEqual([line["menu_item_id"] for line in order["lines"]], ["burger", "fries"])
+        session.process("large", tagger)
+        order = session.process("actually instead of the burger, can I have a turkey sandwich?", tagger)
+        self.assertFalse(order["needs_clarification"], order["issues"])
+        self.assertEqual([line["menu_item_id"] for line in order["lines"]], ["turkey_sandwich", "fries"])
+        session.process("do you have burgers or pizza?", tagger)
+        order = session.process("I'll have that", tagger)
+        self.assertEqual(order["status"], "needs_context")
+        self.assertEqual([line["menu_item_id"] for line in order["lines"]], ["turkey_sandwich", "fries"])
+        session = OrderSession(self.menu)
+        session.process("some fries", tagger)
+        session.process("two", tagger)
+        order = session.process("large", tagger)
+        self.assertEqual([(line["quantity"], line["size"]) for line in order["lines"]], [(2, "large")])
+        self.assertFalse(order["needs_clarification"], order["issues"])
+        order = self.parse("large fries, can I have two of them please?")
+        self.assertEqual(order["lines"][0]["quantity"], 2)
+        self.assertFalse(order["needs_clarification"], order["issues"])
+
+    def test_variant_details(self):
+        menu = Menu({"id": "variants", "items": [
+            {"id": "mild", "name": "Green Curry (Mild)"}, {"id": "spicy", "name": "Green Curry (Spicy)"},
+            {"id": "small", "name": "Cheeseburger (Small)", "customizations": ["onion"]},
+            {"id": "large", "name": "Cheeseburger (Large)", "customizations": ["onion"]}]})
+        for text, expected in [("green curry spice level mild", "mild"), ("cheeseburger size small", "small")]:
+            result = self.parse(text, menu=menu)
+            self.assertEqual(result["lines"][0]["menu_item_id"], expected)
+            self.assertFalse(result["needs_clarification"], result["issues"])
+        self.assertEqual(self.parse("cheeseburger", menu=menu)["clarifications"][0]["field"], "size")
+        session = OrderSession(menu)
+        tagger = SimpleNamespace(tag=lambda words: ["O"] * len(words))
+        session.process("two cheeseburgers", tagger)
+        session.process("make it three", tagger)
+        self.assertIsNone(session.process("not small", tagger)["lines"][0]["menu_item_id"])
+        result = session.process("small without onions", tagger)
+        self.assertEqual([(line["menu_item_id"], line["quantity"]) for line in result["lines"]], [("small", 3)])
+        self.assertEqual(result["lines"][0]["customizations"], [{"option_id": "onion", "action": "remove"}])
+        self.assertFalse(result["needs_clarification"], result["issues"])
+        split = self.parse("one burger. Double cheese", menu=Menu({"id": "split", "items": [
+            {"id": "burger", "name": "burger", "customizations": ["cheese"]},
+            {"id": "double", "name": "double burger"}]}))
+        self.assertEqual([line["menu_item_id"] for line in split["lines"]], ["burger"])
+
+        dishes = Menu({"id": "dishes", "items": ["penne marinara", "chicken fried rice", "thai fried rice"]})
+        result = self.parse("a fried rice, a chicken fried rice please", menu=dishes)
+        self.assertEqual([(line["menu_item_id"], line["quantity"]) for line in result["lines"]], [("chicken fried rice", 1)])
+        self.assertFalse(result["needs_clarification"], result["issues"])
+        uncertain = self.parse("Penny Marinara", menu=dishes)
+        self.assertTrue(uncertain["needs_clarification"])
+        self.assertFalse(uncertain["lines"])
+        self.assertEqual(uncertain["clarifications"][0]["choices"], ["penne marinara"])
+
+    def test_food_and_serving_notes(self):
+        order = self.parse("one burger without truffle aioli, to go")
+        self.assertTrue(order["needs_clarification"])
+        self.assertIn("without truffle aioli", [note["text"] for note in order["notes"] if note["requires_review"]])
+        self.assertIn("takeout", [note["code"] for note in order["notes"]])
+        order = self.parse("one burger, cut in half and a large fry in separate bags")
+        self.assertEqual(order["status"], "ready")
+        self.assertEqual([(note["code"], note["line"]) for note in order["notes"]],
+                         [("cut_in_half", 1), ("separate_bags", None)])
+        self.assertEqual(self.parse("I will pay cash. Thanks.")["notes"], [])
+        pending = self.parse("two burgers and a...")
+        self.assertTrue(pending["needs_clarification"])
+        self.assertEqual(pending["lines"][0]["quantity"], 2)
+        self.assertEqual(pending["clarifications"][0]["question"], "What else would you like?")
+        order = self.parse("two, uh, yeah, two burgers. Can I get a turkey sub, aka a turkey sandwich?")
+        self.assertFalse(order["needs_clarification"], order["issues"])
+        self.assertEqual([(line["menu_item_id"], line["quantity"]) for line in order["lines"]],
+                         [("burger", 2), ("turkey_sandwich", 1)])
+
+        menu = Menu({"id": "variants", "items": [
+            {"id": "small", "name": "Pizza (Small)"}, {"id": "large", "name": "Pizza (Large)"},
+            {"id": "burger", "name": "Burger", "option_groups": [
+                {"id": "sauce", "required": True, "choices": ["No Sauce", "BBQ Sauce"]}]}]})
+        pending = self.parse("one pizza", menu=menu)
+        self.assertTrue(pending["needs_clarification"])
+        self.assertEqual(pending["notes"][0]["choices"], {"small": "Small", "large": "Large"})
+        no_sauce = self.parse("one burger without sauce", menu=menu)
+        self.assertEqual(no_sauce["status"], "ready")
+        self.assertEqual(no_sauce["lines"][0]["options"], {"sauce": "No Sauce"})
+        tagger = SimpleNamespace(tag=lambda words: ["O"] * len(words))
+        session = OrderSession(self.menu)
+        session.process("one pizza", tagger)
+        session.process("to go", tagger)
+        completed = OrderSession(self.menu, session.state()).process("large", tagger)
+        self.assertEqual(completed["status"], "ready")
+        self.assertEqual(completed["notes"][0]["code"], "takeout")

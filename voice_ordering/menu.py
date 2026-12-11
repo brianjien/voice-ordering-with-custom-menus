@@ -3,16 +3,26 @@
 import json
 import re
 import unicodedata
-from difflib import get_close_matches
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from .text import stem, tokenize
+
+NOT_MENTIONED = "not mentioned"
+FOOD_ALIASES = {
+    "fish sandwich": ["fish filet sandwich", "fish fillet sandwich"],
+    "buttermilk pancakes": ["stack of pancakes", "pancake stack"],
+    "crunchwrap supreme": ["crunch wrap supreme"],
+    "espresso": ["expresso"],
+    "iced caramel macchiato": ["ice caramel macchiato"],
+    "kids meal": ["kid's meal", "kid meal"],
+}
 
 
 def phrase_key(text):
     """Normalize a menu phrase."""
     text = "".join(char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char))
-    return tuple("and" if word == "&" else stem(word) for word in tokenize(text)
+    return tuple("and" if word == "&" else "bbq" if word.lower() in {"barbecue", "barbeque"} else stem(word) for word in tokenize(text)
                  if word == "&" or any(char.isalnum() for char in word))
 
 
@@ -81,6 +91,25 @@ class Menu:
                 if not isinstance(item.get(field, []), list):
                     raise ValueError(f"{field} must be a list")
                 item[field] = entries(item.get(field, []))
+            required = item.get("required_fields", ["size"] if item["sizes"] else [])
+            dimensions = {"size": "sizes", "style": "styles", "container": "containers", "volume": "volumes"}
+            if not isinstance(required, list) or any(not isinstance(field, str) or field not in {*dimensions, "quantity"} for field in required):
+                raise ValueError("Unsupported required field")
+            if any(not item[dimensions[field]] for field in required if field in dimensions):
+                raise ValueError("Required dimensions need available choices")
+            item["required_fields"] = required
+            if not isinstance(item.get("option_groups", []), list):
+                raise ValueError("Option groups must be a list")
+            item["option_groups"] = entries(item.get("option_groups", []))
+            for group in item["option_groups"]:
+                if not isinstance(group.get("choices"), list):
+                    raise ValueError("Option group choices must be a list")
+                group["choices"] = entries(group.get("choices", []))
+                if not group["choices"] or not isinstance(group.get("required", False), bool) or not isinstance(group.get("multi_select", False), bool):
+                    raise ValueError("Option groups need choices and boolean selection flags")
+                for choice in group["choices"]:
+                    if choice["name"].lower().startswith("no "):
+                        choice["aliases"] = [*choice.get("aliases", []), "without " + choice["name"][3:]]
             if item.get("default_size") is not None and item["default_size"] not in {size["id"] for size in item["sizes"]}:
                 raise ValueError("Default size must be a listed size")
             for option in item["customizations"]:
@@ -103,6 +132,13 @@ class Menu:
         match = re.fullmatch(r"(.*?)\s*\(([^()]+)\)\s*", entry["name"])
         if match:
             names.append(f"{match[2]} {match[1]}")
+        if "customizations" in entry:
+            base = match[1] if match else entry["name"]
+            words = base.split()
+            if len(words) == 2:
+                names.append(" ".join(reversed(words)) + (f" {match[2]}" if match else ""))
+            if not match:
+                names.extend(FOOD_ALIASES.get(base.lower(), []))
         return {phrase_key(alias) for alias in names}
 
     @classmethod
@@ -118,6 +154,9 @@ class Menu:
             for length in lengths:
                 match = index.get(words[position:position + length])
                 if match and position + length <= len(words):
+                    if any(any(token in {".", "?", "!", ";"} for token in tokens[positions[cut - 1][0] + 1:positions[cut][0]])
+                           for cut in range(position + 1, position + length)):
+                        continue
                     separated = any(
                         positions[cut][0] > positions[cut - 1][0] + 1
                         and words[position:cut] in index and words[cut:position + length] in index
@@ -140,5 +179,18 @@ class Menu:
 
     def suggestions(self, text):
         """Suggest names without selecting them."""
-        names = {" ".join(alias): item["id"] for item in self.items for alias in self.aliases(item)}
-        return sorted({names[name] for name in get_close_matches(" ".join(phrase_key(text)), names, n=3, cutoff=0.65)})
+        words = phrase_key(text)
+        if not words:
+            return []
+        joined = " ".join(words)
+        scores = []
+        for item in self.items:
+            if not item.get("available", True):
+                continue
+            aliases = self.aliases(item) | short_aliases(item)
+            score = max((max(SequenceMatcher(None, joined, " ".join(alias)).ratio(),
+                             SequenceMatcher(None, "".join(words), "".join(alias)).ratio())
+                         for alias in aliases), default=0)
+            if score >= 0.66:
+                scores.append((score, item["id"]))
+        return [identity for _, identity in sorted(scores, key=lambda value: (-value[0], value[1]))[:3]]

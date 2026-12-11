@@ -25,13 +25,17 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
-def project_menu(source, menu_id):
+def project_menu(source, menu_id, required_options=False):
     """Project item names and choices into the local menu schema."""
     items = []
     for category in source["agent_menu"]:
         for entry in category["items"]:
-            sizes, customizations, default = [], {}, None
+            sizes, customizations, default, groups = [], {}, None, []
             for group in entry.get("option_groups", []):
+                if required_options and group["name"].lower() != "size":
+                    groups.append({"id": slug(group["name"]), "name": group["name"],
+                                   "required": bool(group.get("required")), "multi_select": bool(group.get("multi_select")),
+                                   "choices": [{"id": slug(choice["name"]), "name": choice["name"]} for choice in group["choices"]]})
                 for choice in group["choices"]:
                     name = choice["name"]
                     if group["name"].lower() == "size":
@@ -39,12 +43,15 @@ def project_menu(source, menu_id):
                             sizes.append({"id": slug(name), "name": name})
                             if name == group.get("default"):
                                 default = slug(name)
-                    elif not choice.get("no_choice"):
+                    elif not choice.get("no_choice") and not required_options:
                         customizations.setdefault(slug(name), {"id": slug(name), "name": name})
             items.append({"id": entry["base_id"], "name": entry["name"],
                           "aliases": [entry["base_id"].replace("-", " ")],
                           "sizes": sizes, "default_size": default,
                           "customizations": list(customizations.values())})
+            if required_options:
+                items[-1]["option_groups"] = groups
+                items[-1]["required_fields"] = ["size"] if any(group["name"].lower() == "size" and group.get("required") for group in entry.get("option_groups", [])) else []
     return {"id": menu_id, "items": items}
 
 

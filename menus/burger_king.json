@@ -1,0 +1,13 @@
+{
+  "id": "burger_king-sample",
+  "source": "Limited project sample inspired by this restaurant; not a verified local menu or full availability list.",
+  "source_url": "https://www.bk.com/menu",
+  "items": [
+    {"id": "burger", "name": "hamburger", "aliases": ["burger", "buger"], "customizations": [{"id": "onion", "name": "onions"}, {"id": "pickle", "name": "pickles"}, {"id": "lettuce", "name": "lettuce"}, {"id": "tomato", "name": "tomatoes"}, {"id": "ketchup", "name": "ketchup"}, {"id": "mayo", "name": "mayo", "aliases": ["mayonnaise"]}, {"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]}]},
+    {"id": "cheeseburger", "name": "cheeseburger", "customizations": [{"id": "onion", "name": "onions"}, {"id": "pickle", "name": "pickles"}, {"id": "lettuce", "name": "lettuce"}, {"id": "tomato", "name": "tomatoes"}, {"id": "ketchup", "name": "ketchup"}, {"id": "mayo", "name": "mayo", "aliases": ["mayonnaise"]}, {"id": "cheese", "name": "cheese", "amounts": ["regular", "extra", "light"]}]},
+    {"id": "fries", "name": "fries", "aliases": ["french fries", "fry"], "sizes": ["small", "medium", "large"], "default_size": "medium", "customizations": [{"id": "salt", "name": "salt", "amounts": ["regular", "extra", "light"]}, {"id": "cheese", "name": "cheese"}]},
+    {"id": "coke", "name": "coke", "aliases": ["coca cola"], "sizes": ["small", "medium", "large"], "default_size": "medium", "containers": ["cup", "bottle", "can"], "volumes": [{"id": "20oz", "name": "20 ounce", "aliases": ["20oz", "20 oz", "20 fl ounce"]}], "customizations": [{"id": "ice", "name": "ice", "amounts": ["regular", "extra", "light"]}]},
+    {"id": "water", "name": "water", "aliases": ["tap water", "bottle of water", "cup of water"], "customizations": []},
+    {"id": "whopper", "name": "Whopper"}
+  ]
+}

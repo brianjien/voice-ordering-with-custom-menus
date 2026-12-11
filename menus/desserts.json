@@ -1,0 +1,17 @@
+{
+  "id": "desserts-demo",
+  "source": "Synthetic project sample, not live restaurant availability.",
+  "items": [
+    {"id": "chocolate_lava_cake", "name": "Chocolate Lava Cake", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "whipped_cream", "name": "Whipped Cream"}, {"id": "vanilla_ice_cream", "name": "Vanilla Ice Cream"}]},
+    {"id": "churros_with_chocolate", "name": "Churros with Chocolate", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "chocolate", "name": "Chocolate"}, {"id": "caramel", "name": "Caramel"}]},
+    {"id": "brownie_sundae", "name": "Brownie Sundae", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "chocolate", "name": "Chocolate"}, {"id": "caramel", "name": "Caramel"}]},
+    {"id": "new_york_cheesecake", "name": "New York Cheesecake", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "strawberry_compote", "name": "Strawberry Compote"}, {"id": "chocolate_sauce", "name": "Chocolate Sauce"}, {"id": "caramel_sauce", "name": "Caramel Sauce"}, {"id": "blueberry_sauce", "name": "Blueberry Sauce"}, {"id": "whipped_cream", "name": "Whipped Cream"}, {"id": "fresh_berries", "name": "Fresh Berries"}, {"id": "lemon_zest", "name": "Lemon Zest"}, {"id": "powdered_sugar", "name": "Powdered Sugar"}]},
+    {"id": "churros", "name": "Churros", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "chocolate", "name": "Chocolate"}, {"id": "caramel", "name": "Caramel"}, {"id": "dulce_de_leche", "name": "Dulce de Leche"}, {"id": "strawberry", "name": "Strawberry"}, {"id": "cinnamon_sugar", "name": "Cinnamon Sugar"}, {"id": "powdered_sugar", "name": "Powdered Sugar"}, {"id": "plain", "name": "Plain"}, {"id": "chocolate_filled", "name": "Chocolate Filled"}, {"id": "caramel_filled", "name": "Caramel Filled"}]},
+    {"id": "panna_cotta", "name": "Panna Cotta", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "berry_compote", "name": "Berry Compote"}, {"id": "caramel", "name": "Caramel"}]},
+    {"id": "gelato", "name": "Gelato", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "chocolate", "name": "Chocolate"}, {"id": "pistachio", "name": "Pistachio"}, {"id": "stracciatella", "name": "Stracciatella"}]},
+    {"id": "key_lime_pie", "name": "Key Lime Pie", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "whipped_cream", "name": "Whipped Cream"}, {"id": "lime_zest", "name": "Lime Zest"}]},
+    {"id": "fruit_sorbet", "name": "Fruit Sorbet", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "mango", "name": "Mango"}, {"id": "lemon", "name": "Lemon"}, {"id": "raspberry", "name": "Raspberry"}]},
+    {"id": "chicken_pot_pie", "name": "Chicken Pot Pie", "aliases": [], "sizes": [], "default_size": null, "customizations": [{"id": "side_salad", "name": "Side Salad"}, {"id": "coleslaw", "name": "Coleslaw"}, {"id": "mashed_potatoes", "name": "Mashed Potatoes"}, {"id": "extra_gravy", "name": "Extra Gravy"}, {"id": "extra_chicken", "name": "Extra Chicken"}, {"id": "mixed_vegetables", "name": "Mixed Vegetables"}, {"id": "herb_butter", "name": "Herb Butter"}]},
+    {"id": "apple_pie", "name": "Apple Pie", "aliases": ["apple hand pie"], "sizes": [], "default_size": null, "customizations": [{"id": "whipped_cream", "name": "Whipped Cream"}, {"id": "vanilla_ice_cream", "name": "Vanilla Ice Cream"}]}
+  ]
+}
