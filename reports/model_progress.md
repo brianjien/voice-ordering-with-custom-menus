@@ -34,11 +34,20 @@ The terminal-run tuning candidate used the same training and validation hashes, 
 
 The completed CRF v4 experiment addresses a training-distribution gap: all 232 NOT_STYLE training spans are "thin crust", but only five positive STYLE training spans use that phrase. Training-only augmentation adds positive/negative style counterparts and fillers, producing 7,021 additional examples (34,371 distinct fitting sequences and 43,314 entries after weighting). Augmented sentences matching validation transcripts are excluded. Feature v4 combines phrase boundaries with negation polarity and supplies context that skips fillers; NOT_STYLE joins the rare fields weighted during fitting. The frozen source splits remain unchanged.
 
-CRF v4 completed training and evaluation on CPU in 230.34 seconds, using c1=c2=0.1 and 150 maximum iterations. Exact labels improved from 90.79% to 99.37% (5,611 to 6,141 correct out of 6,180; 39 errors remain), a gain of 8.58 percentage points. Paired predictions show 531 previously wrong examples corrected and one previously correct example regressed. Entity F1 improved from 99.12% to 99.90%; STYLE F1 rose from 49.32% to 99.77%, and NOT_STYLE F1 from 29.70% to 99.82%. Recomputing scores from saved predictions reproduced the metrics exactly; source hashes and the augmented fitting-data hash match, and no added training transcript equals a validation transcript. These are development results on the combined, predominantly synthetic validation set, not independent real-world order accuracy. CRF v4 uses extra augmented training data, so its comparison with the notebook BERT run is not a controlled comparison of algorithms alone. Candidate artifacts remain separate from the default CRF.
+CRF v4 completed training and evaluation on CPU in 230.34 seconds, using c1=c2=0.1 and 150 maximum iterations. Exact labels improved from 90.79% to 99.37% (5,611 to 6,141 correct out of 6,180; 39 errors remain), a gain of 8.58 percentage points. Paired predictions show 531 previously wrong examples corrected and one previously correct example regressed. Entity F1 improved from 99.12% to 99.90%; STYLE F1 rose from 49.32% to 99.77%, and NOT_STYLE F1 from 29.70% to 99.82%. Recomputing scores from saved predictions reproduced the metrics exactly; source hashes and the augmented fitting-data hash match, and no added training transcript equals a validation transcript. These are development results on the combined, predominantly synthetic validation set, not independent real-world order accuracy. The original BERT run used the unaugmented training split described below. Candidate artifacts remain separate from the default CRF.
 
 ## BERT evidence
 
-The saved Colab notebook reports 6,180 validation examples, 88.64% exact BIO sequences and 97.82% entity F1. These are notebook-reported results. The trained checkpoint, predictions and run metadata are not present locally, so the BERT score and exact dataset identity have not been independently reproduced here.
+The shared training split combines Amazon Science's FoodOrdering and PIZZA datasets with project-generated examples. The [Colab notebook](../notebooks/train_bert.ipynb) fine-tunes `google-bert/bert-base-uncased` for three epochs with batch size 16, learning rate `2e-5` and seed 42. BERT Aug adds 7,021 training examples using the existing style and filler augmentation and evaluates on the same 6,180-example validation split.
+
+| Run | Training examples | Validation examples | Entity F1 | Exact BIO sequence accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| Original BERT | 27,350 | 6,180 | 97.82% | 88.64% |
+| BERT Aug | 34,371 | 6,180 | 99.56% | 97.65% |
+
+Exact BIO sequence accuracy increased by **9.01 percentage points**. STYLE entity F1 rose from 43.45% to 96.89%, and NOT_STYLE entity F1 rose from 1.31% to 99.64%. The BERT Aug checkpoint is available locally under `artifacts/bert-aug/model`.
+
+On the 51 hand-authored text development examples, BERT Aug matched all expected parses and clarification decisions (**51/51**). The set contains 34 complete orders and 17 expected clarification cases. The exact-order rate across all 51 examples was **34/51 (66.67%)**.
 
 ## Audio data and run history
 
@@ -174,7 +183,18 @@ The same parser produced four ready orders and 66 interpretation-issue clips wit
 
 Eleven clips meet the handled-turn criteria only when the parser receives the reference transcript. One meets them only with Whisper's output. For example, the reference “Penne Marinara” identifies a menu item that Whisper transcribed as “Penny, Penny Marinara.” Ten clips still fall outside the handled category despite zero word edits under the WER normalization. Reference text can recover misheard food names, while menu ambiguity, partial requests and missing conversation context can remain. The handled-turn rate measures the response the parser can produce. Complete-order accuracy needs expected carts and follow-up turns.
 
-**Text validation and real audio measure different stages.** CRF v4 reaches **99.37% exact BIO sequence accuracy** on 6,180 labeled text examples. Its base training split combines Amazon Science's FoodOrdering and PIZZA datasets with project-generated examples. The text validation set contains 5,832 synthetic examples and 348 human PIZZA examples. The CRF score tells us how often every word in an example received the expected label. On 111 real audio clips from DoorDash and ai-coustics, the pipeline handles **39.64% (44/111)** using Whisper's transcripts. Giving the same parser the reference transcripts raises that to **48.65% (54/111)**. Both audio scores give credit for ready orders and specific clarification questions. The gap shows where transcript errors matter and where the parser still needs help with menu variants, partial requests and conversation context. The 80% complete-order target requires a test with verified final carts.
+### BERT Aug and CRF v4 on the public audio cohort
+
+The public diagnostic cohort contains 111 clips, with 77 from DoorDash shard 5 and 34 from ai-coustics. Each handled-turn rate counts ready orders and specific clarification questions.
+
+| Order parser | Whisper word error rate | Handled with Whisper transcripts | Handled with human reference transcripts |
+| --- | ---: | ---: | ---: |
+| CRF v4 | 17.54% (302/1,722) | 44/111 (39.64%) | 54/111 (48.65%) |
+| BERT Aug | 20.56% (354/1,722) | 41/111 (36.94%) | 53/111 (47.75%) |
+
+BERT Aug produced four ready orders with each transcript source. It handled 12 additional turns with the human references, increasing the rate by 10.81 percentage points. Specific clarifications increased from 37 to 49. The Colab BERT Aug run used Whisper `large-v3-turbo` on CUDA with `int8_float16` precision. Menu hints were enabled and VAD was disabled. Mean pipeline processing time was 1.10 seconds per clip, including the initial Whisper model load.
+
+CRF v4 used saved Whisper transcripts, and BERT Aug used a fresh transcription run. Replay the same saved transcripts through both parsers to isolate the parser's effect. The 80% complete-order target requires an evaluation on recorded orders with verified final carts.
 
 **How we can improve from here.** Use separate groups of real ordering conversations for training, validation and final testing. Keep every turn, audio clip, reference transcript and Whisper transcript from a conversation in the same split. Keep each speaker or recording session within one split when identifiers are available, and check for duplicate audio across splits. The existing 111 clips have already informed development. Use them for regression comparisons and reserve new conversations for the final test.
 
