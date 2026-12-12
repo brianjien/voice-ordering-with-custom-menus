@@ -1,0 +1,68 @@
+{
+  "status": "fixed before reserved-test evaluation",
+  "manifest_sha256": {
+    "train": "94b06b31e61e71921ff912479e089ab519361f3d59002e0c3ca11a0f684a29a5",
+    "validation": "789f48f02c72e6e0b5725b5f18ef26ee8ac5740458f43d52de3136f9a075d03d",
+    "test": "6ecd04d70a13b0d45bb0516e2a32429fd55dbfd61a48c433baa1ff79adae16a0"
+  },
+  "whisper": {
+    "model": "large-v3",
+    "device": "cuda",
+    "compute_type": "int8_float16",
+    "beam_size": 5,
+    "menu_prompt": true,
+    "vad_filter": false,
+    "compact_menu_hints": false,
+    "retry_low_confidence": false
+  },
+  "backends": {
+    "crf": {
+      "model_sha256": {
+        "artifacts/crf_next/model.crfsuite": "be9b03ce8c67f909a890828b4780f4dfa3ca7c43d4086b2302cbb8bd44bd77b8",
+        "artifacts/crf_next/model.features.json": "57313fd69e5a044feb6b2422aca2dd32b9b6e69bb22c8d04ea29948376a55c29"
+      },
+      "source_sha256": {
+        "speech.py": "87077d46d058681cbb28ce69ab6a2d5b021561cd634de4c3239f36cae89e3319",
+        "orders.py": "a24a65409dd73895076071df5faebc0b2c1f92c59140e4447d44e08302edf139",
+        "menu.py": "4ad73e9f0cf95890996ee1d8f013ba2b1e8b8529e4696238fa8d6c2762af5ed7",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "bert.py": "a610320eac8bbf5276481e143b6e212473f021c2d59bec38a5a3b9861a2a60f2",
+        "__main__.py": "207dc1348bb4f4a3ba53b50846ef37b2d0937a671ce41df5de91401b38efbe2e",
+        "audio_sets.py": "32e14bd00b3a0a235237cbb9cf812d8f1660ede6e4b9ffd25fa0973e380fbf96",
+        "conversation.py": "19dcb650ab11765bd517f7a77dde745112a519612dabbbead5792cf76cb45d80"
+      },
+      "validation_report": "artifacts/pipeline_validation/crf_validation_final.json",
+      "validation_handled_turns": 57,
+      "validation_examples": 70
+    },
+    "bert": {
+      "model_sha256": {
+        "artifacts/bert/model/config.json": "b07fd94a8ec5a6f45937d3f76ecb99ae1d41d9a157aaadf71c740f745ff7cfd5",
+        "artifacts/bert/model/model.safetensors": "d35ee25ccdd117353bab83d980b380de3075bd49be170d12349ed3c4c73bc0e7",
+        "artifacts/bert/model/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+        "artifacts/bert/model/tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "artifacts/bert/model/tokenizer_config.json": "1f92c93d2e31974acffab86d48e80a9357acb18c68346c5472ef1d12c72d5d77",
+        "artifacts/bert/model/training_args.bin": "fe5da0931d8e1c9de4b0e9027f4cc3f3ac5abe7d53d5c6692d3963a0a291ffa8",
+        "artifacts/bert/model/vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      },
+      "source_sha256": {
+        "speech.py": "87077d46d058681cbb28ce69ab6a2d5b021561cd634de4c3239f36cae89e3319",
+        "orders.py": "a24a65409dd73895076071df5faebc0b2c1f92c59140e4447d44e08302edf139",
+        "menu.py": "4ad73e9f0cf95890996ee1d8f013ba2b1e8b8529e4696238fa8d6c2762af5ed7",
+        "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+        "bert.py": "a610320eac8bbf5276481e143b6e212473f021c2d59bec38a5a3b9861a2a60f2",
+        "__main__.py": "207dc1348bb4f4a3ba53b50846ef37b2d0937a671ce41df5de91401b38efbe2e",
+        "audio_sets.py": "32e14bd00b3a0a235237cbb9cf812d8f1660ede6e4b9ffd25fa0973e380fbf96",
+        "conversation.py": "19dcb650ab11765bd517f7a77dde745112a519612dabbbead5792cf76cb45d80"
+      },
+      "validation_report": "artifacts/pipeline_validation/bert_validation_final.json",
+      "validation_handled_turns": 57,
+      "validation_examples": 70
+    }
+  },
+  "metric": "Structural handled-turn rate including targeted clarification; verified final-cart accuracy unavailable",
+  "test_outputs": {
+    "crf": "artifacts/final_test/crf.json",
+    "bert": "artifacts/final_test/bert.json"
+  }
+}

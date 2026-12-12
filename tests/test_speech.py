@@ -74,6 +74,14 @@ class SpeechTests(unittest.TestCase):
         self.assertEqual(menu_hotwords(menu, tokenizer, budget=3), "Hawaiian Pizza")
         self.assertEqual(menu_hotwords(menu, tokenizer, budget=10), "Hawaiian Pizza, Linguine with Clam Sauce")
         self.assertIsNone(menu_hotwords(menu, tokenizer, budget=0))
+        burger = Menu({"id": "burger", "items": [{"id": "classic", "name": "Classic Burger"}]})
+        self.assertIn("regular burger", menu_hotwords(burger, tokenizer, budget=10))
+        variants = Menu({"id": "variants", "items": ["Green Curry (Mild)", "Green Curry (Spicy)", "Penne Marinara"]})
+        compact = menu_hotwords(variants, tokenizer, budget=4, compact=True)
+        self.assertEqual(compact, "Green Curry, Penne Marinara")
+        dietary = Menu({"id": "diet", "items": ["Coffee (Decaf)", "Pizza (Gluten Free)"]})
+        self.assertIn("(Decaf)", menu_hotwords(dietary, tokenizer, budget=20, compact=True))
+        self.assertIn("(Gluten Free)", menu_hotwords(dietary, tokenizer, budget=20, compact=True))
 
     def test_transcription_and_input_errors(self):
         engine = Mock()
@@ -100,6 +108,9 @@ class SpeechTests(unittest.TestCase):
                 self.assertEqual(result["duration_seconds"], 4)
             self.assertEqual(factory.call_count, 1)
             self.assertEqual(factory.call_args.kwargs["compute_type"], "int8")
+            transcriber.beam_size = 10
+            self.assertEqual(transcriber.transcribe(path)["beam_size"], 10)
+            self.assertEqual(engine.transcribe.call_args.kwargs["beam_size"], 10)
             self.assertFalse(engine.transcribe.call_args.kwargs["vad_filter"])
             with patch("ctranslate2.get_cuda_device_count", return_value=1):
                 WhisperTranscriber(device="cuda").transcribe(path)
@@ -108,6 +119,13 @@ class SpeechTests(unittest.TestCase):
             menu = Menu({"id": "vocabulary", "items": [{"id": "pizza", "name": "Hawaiian Pizza"}]})
             transcriber.transcribe(path, menu=menu)
             self.assertEqual(engine.transcribe.call_args.kwargs["hotwords"], "Hawaiian Pizza")
+            self.assertIsNone(engine.transcribe.call_args.kwargs["initial_prompt"])
+            transcriber.menu_prompt = True
+            prompted = transcriber.transcribe(path, menu=menu)
+            self.assertTrue(prompted["menu_prompt"])
+            self.assertIsNone(engine.transcribe.call_args.kwargs["hotwords"])
+            self.assertIn("Hawaiian Pizza", engine.transcribe.call_args.kwargs["initial_prompt"])
+            transcriber.menu_prompt = False
             transcriber.transcribe(path)
             self.assertIsNone(engine.transcribe.call_args.kwargs["hotwords"])
             transcriber.menu_hints = False
@@ -125,6 +143,20 @@ class SpeechTests(unittest.TestCase):
             self.assertFalse(result["menu_hints"])
             self.assertIsNone(engine.transcribe.call_args.kwargs["hotwords"])
             self.assertEqual(repetition_score("one burger uh no make it two burgers"), 0)
+            transcriber.retry_low_confidence = True
+            def candidate(text, score, silence=0.01):
+                return iter([SimpleNamespace(start=0, end=4, text=text, avg_logprob=score, no_speech_prob=silence)]), info
+            for first, second, expected in (
+                (candidate("uncertain words", -1.2), candidate("one pizza", -0.3), "one pizza"),
+                (candidate("uncertain words", -1.2), candidate("worse words", -1.5), "uncertain words"),
+                ((iter([]), info), candidate("one pizza", -0.3), "one pizza"),
+                ((iter([]), info), candidate("phantom pizza", -0.3, 0.9), ""),
+            ):
+                engine.transcribe.side_effect = [first, second]
+                result = transcriber.transcribe(path, menu=menu)
+                self.assertEqual(result["text"], expected)
+                self.assertEqual(result["retry_reason"], "empty_or_low_confidence")
+                self.assertEqual(len(result["decoding_candidates"]), 2)
             self.assertGreater(repetition_score("biryani " * 6), 0)
             self.assertEqual(repetition_score("no no no no one burger"), 0)
             engine.transcribe.side_effect = ValueError("Invalid audio")
