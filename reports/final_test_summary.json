@@ -1,0 +1,89 @@
+{
+  "protocol": "Frozen configuration recorded before reserved-test evaluation",
+  "examples": 69,
+  "test_manifest_sha256": "6ecd04d70a13b0d45bb0516e2a32429fd55dbfd61a48c433baa1ff79adae16a0",
+  "results": {
+    "crf": {
+      "word_errors": 54,
+      "reference_words": 381,
+      "word_error_rate": 0.14173228346456693,
+      "exact_transcript_accuracy": 0.5797101449275363,
+      "turn_handling": {
+        "whisper": {
+          "outcomes": {
+            "specific_clarification": 42,
+            "other_unresolved": 24,
+            "repeat_requested": 2,
+            "ready_order": 1
+          },
+          "handled_turns": 43,
+          "handled_turn_rate": 0.6231884057971014,
+          "actionable_turns": 43,
+          "actionable_turn_rate": 0.6231884057971014
+        },
+        "reference": {
+          "outcomes": {
+            "specific_clarification": 46,
+            "other_unresolved": 20,
+            "repeat_requested": 2,
+            "ready_order": 1
+          },
+          "handled_turns": 47,
+          "handled_turn_rate": 0.6811594202898551,
+          "actionable_turns": 47,
+          "actionable_turn_rate": 0.6811594202898551
+        },
+        "paired_counts": {
+          "both_handled": 42,
+          "neither_handled": 21,
+          "reference_only_handled": 5,
+          "whisper_only_handled": 1
+        },
+        "definition": "Ready orders and specific questions covering every missing field count as handled. Actionable turns also include a distinct yes/no menu-item confirmation; the customer must answer before an item is selected. Generic repeat requests and non-order turns are shown separately. All selected clips stay in the denominator. Human-reviewed actions and final carts are needed to measure correctness."
+      },
+      "order_accuracy": null,
+      "ready_order_clips": 1,
+      "artifact_sha256": "b6c3f171bd13d1d4b4b7ccd1d945b1eebb56b5219085ba6373cb59755c10dce1"
+    },
+    "bert": {
+      "word_errors": 54,
+      "reference_words": 381,
+      "word_error_rate": 0.14173228346456693,
+      "exact_transcript_accuracy": 0.5797101449275363,
+      "turn_handling": {
+        "whisper": {
+          "outcomes": {
+            "specific_clarification": 42,
+            "other_unresolved": 26,
+            "ready_order": 1
+          },
+          "handled_turns": 43,
+          "handled_turn_rate": 0.6231884057971014,
+          "actionable_turns": 43,
+          "actionable_turn_rate": 0.6231884057971014
+        },
+        "reference": {
+          "outcomes": {
+            "specific_clarification": 45,
+            "other_unresolved": 23,
+            "ready_order": 1
+          },
+          "handled_turns": 46,
+          "handled_turn_rate": 0.6666666666666666,
+          "actionable_turns": 46,
+          "actionable_turn_rate": 0.6666666666666666
+        },
+        "paired_counts": {
+          "both_handled": 42,
+          "neither_handled": 22,
+          "reference_only_handled": 4,
+          "whisper_only_handled": 1
+        },
+        "definition": "Ready orders and specific questions covering every missing field count as handled. Actionable turns also include a distinct yes/no menu-item confirmation; the customer must answer before an item is selected. Generic repeat requests and non-order turns are shown separately. All selected clips stay in the denominator. Human-reviewed actions and final carts are needed to measure correctness."
+      },
+      "order_accuracy": null,
+      "ready_order_clips": 1,
+      "artifact_sha256": "05f849ae76db137d6302dfe1bea153aaf9f67dd3f3e0c41d9430293a29e28962"
+    }
+  }
+}

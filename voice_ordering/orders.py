@@ -33,6 +33,7 @@ POSITIVE = {"with", "add", "include", "plus", "but"}
 FILLER = set("i i'd i'll would like want need please can could you get give me have order ordering for my the a an and or also then with without no not hold avoid skip remove except add include plus but of on top it make that comes come along as well x times quantity any thanks thank to try prefer wanted put in place do don't dont sure absolutely definitely okay ok yeah yep so wait right".split())
 FILLER.update("may will we we're we'll gonna sir hi hello alright howdy there those".split())
 FILLER.update({"let", "let's", "lets", "just", "gotta", "yes", "well", "oh", "en", "his"})
+FILLER.update({"i'm", "we're"})
 DIMENSIONS = {"SIZE": "sizes", "STYLE": "styles", "CONTAINER": "containers", "VOLUME": "volumes", "TOPPING": "customizations"}
 NAMED_SIZE = (r"(?:size )?(?P<size>extra large|small|medium|large) (?:for|of) (?:the |my )?"
               r"(?P<item>[\w'-]+(?: [\w'-]+)*?)(?: please)?[ .!?]*")
@@ -478,11 +479,14 @@ def resolve_named_restatement(tokens, tags, menu):
 
 
 def variant_question(candidates):
-    """Identify choices that differ only by a named size or spice level."""
+    """Identify explicit menu choices for an ambiguous dish name."""
     if len(candidates) < 2 or any(not item.get("available", True) for item in candidates):
         return None
     names = [re.fullmatch(r"(.*?)\s*\(([^()]+)\)", item["name"]) for item in candidates]
     if not all(names) or len({name[1].casefold() for name in names}) != 1:
+        shared = set.intersection(*(set(phrase_key(item["name"])) for item in candidates))
+        if len(shared) >= 2:
+            return "item", {item["id"]: item["name"] for item in candidates}
         return None
     labels = {item["id"]: name[2] for item, name in zip(candidates, names)}
     values = {label.lower() for label in labels.values()}
@@ -492,6 +496,8 @@ def variant_question(candidates):
         return "size", labels
     if values <= {"mild", "medium", "hot", "spicy", "extra spicy"}:
         return "spice_level", labels
+    if values <= {"hot", "iced", "cold"}:
+        return "temperature", labels
     return None
 
 
@@ -628,6 +634,34 @@ def item_confirmation(tokens, menu):
             "choices": ["yes", "no"], "confirmed_text": " ".join(filter(None, (match["count"], qualifier, name)))}
 
 
+def clean_restatements(tokens, tags, menu):
+    """Remove isolated fragments repeated beside a complete menu name."""
+    discard, ignored = set(), []
+    for anchor in menu.match_items(tokens):
+        if len(anchor["options"]) != 1:
+            continue
+        item = anchor["options"][0]
+        name = phrase_key(" ".join(tokens[anchor["start"]:anchor["end"]]))
+        options = [option for dimension in DIMENSIONS.values() for option in item[dimension]]
+        options += [choice for group in item["option_groups"] for choice in group["choices"]]
+        for start, end in ((0, anchor["start"]), (anchor["end"], len(tokens))):
+            fragment = tokens[start:end]
+            if not any(word in {".", ",", "?", "!", "…"} for word in fragment):
+                continue
+            key = phrase_key(" ".join(fragment))
+            if (not key or len(key) >= len(name) or set(key) & (NEGATIVE | COUNT_WORDS | {"free", "vegan", "vegetarian", "decaf"})
+                    or any(word.isdigit() for word in key)):
+                continue
+            if not any(name[i:i + len(key)] == key for i in range(len(name) - len(key) + 1)):
+                continue
+            if Menu.matches(fragment, menu.items) or Menu.matches(fragment, options):
+                continue
+            discard.update(range(start, end))
+            ignored.append({"text": " ".join(fragment), "reason": "repeated_menu_fragment"})
+    return ([word for i, word in enumerate(tokens) if i not in discard],
+            [tag for i, tag in enumerate(tags) if i not in discard], ignored)
+
+
 def structure_order(tokens, tags, menu, tagger=None):
     """Group labels and validate menu choices."""
     if len(tokens) != len(tags) or any(tag not in LABELS for tag in tags):
@@ -640,6 +674,8 @@ def structure_order(tokens, tags, menu, tagger=None):
                 "clarifications": [], "status": "non_order" if dialogue["intent"] == "context" else "menu_question",
                 "order_text": "", "item_spans": [], "notes": [], **dialogue}
     tokens, tags = resolve_named_restatement(tokens, tags, menu)
+    tokens, tags, restatements = clean_restatements(tokens, tags, menu)
+    dialogue["ignored_spans"].extend(restatements)
     tokens, tags, problems = repair_utterance(tokens, tags, menu)
     tokens, tags = bind_named_size(tokens, tags, menu)
     tokens, tags = merge_restatement(tokens, tags, menu)
@@ -935,6 +971,15 @@ def structure_order(tokens, tags, menu, tagger=None):
             question = next(q for q in questions if q["line"] == entry["line"] and q["field"] == entry["field"])
             question["choice_labels"] = entry["choice_labels"]
             question["selects_item"] = True
+        elif entry["code"] in {"unrecognized_text", "unsupported_customization", "incomplete_customization"}:
+            number = entry.get("line")
+            item = menu.by_id.get(lines[number - 1]["menu_item_id"]) if number else None
+            name = item["name"] if item else "this order"
+            text = entry["text"]
+            question = (f'What would you like to add or remove from {name} after “{text}”?' if entry["code"] == "incomplete_customization"
+                        else f'I could not match “{text}” for {name}. Is that a change to this item or another item?')
+            questions.append({"line": number, "field": "unresolved_request", "choices": [],
+                              "requested_text": text, "question": question})
     status = "needs_clarification" if issues else "needs_response" if dialogue["menu_questions"] else "ready"
     if not items:
         options = [option for item in menu.items for dimension in DIMENSIONS.values() for option in item[dimension]]
@@ -946,7 +991,9 @@ def structure_order(tokens, tags, menu, tagger=None):
             dialogue["intent"] = "clarification_reply"
             questions.append({"line": None, "field": "context", "choices": [], "question": "Which item is this for?"})
     if issues and not questions:
-        questions.append({"line": None, "field": "repeat", "choices": [], "question": "Could you repeat the item or change you wanted?"})
+        unmatched = next((entry.get("text") for entry in issues if entry["code"] == "no_items_recognized"), None)
+        question = f'I could not match “{unmatched}” to this menu. Which menu item would you like?' if unmatched else "Could you repeat the item or change you wanted?"
+        questions.append({"line": None, "field": "repeat", "choices": [], "question": question})
     if (len(lines) <= 1 and not any(line["menu_item_id"] for line in lines) and not dialogue["menu_questions"]
             and issues and all(entry["code"] in {"no_items_recognized", "unknown_item", "unrecognized_text"} for entry in issues)):
         confirmation = item_confirmation(tokens, menu)

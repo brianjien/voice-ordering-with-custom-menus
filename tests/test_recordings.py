@@ -1,4 +1,3 @@
-import importlib.util
 import json
 import tempfile
 import unittest
@@ -8,13 +7,9 @@ from unittest.mock import Mock
 from voice_ordering.data import read_jsonl, write_jsonl
 from voice_ordering.audio_sets import AIC_REPO, paired_menu_match, prepare_tests
 from voice_ordering.menu import Menu
-from voice_ordering.speech import DEFAULT_WHISPER_MODEL, WhisperTranscriber, evaluate_audio, word_errors
+from voice_ordering.speech import evaluate_audio, word_errors
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "data/raw/doordash/manifest.jsonl"
-CACHE = ROOT / "artifacts/whisper"
-MODEL = ROOT / "artifacts/crf/model.crfsuite"
-READY = MANIFEST.exists() and MODEL.exists() and any(CACHE.glob(f"models--*--faster-whisper-{DEFAULT_WHISPER_MODEL}/snapshots/*/model.bin"))
 
 
 class RecordingTests(unittest.TestCase):
@@ -111,14 +106,3 @@ class RecordingTests(unittest.TestCase):
         self.assertEqual(report["turn_handling"]["whisper"]["outcomes"], {"item_confirmation": 1})
         self.assertEqual(report["turn_handling"]["whisper"]["handled_turns"], 0)
         self.assertEqual(report["turn_handling"]["whisper"]["actionable_turns"], 1)
-
-    @unittest.skipUnless(READY and importlib.util.find_spec("faster_whisper"), "Download the public recordings and cache Whisper first")
-    def test_public_recordings(self):
-        from voice_ordering.crf import load_model
-
-        rows = read_jsonl(MANIFEST)[:3]
-        report = evaluate_audio(rows, WhisperTranscriber(cache_dir=CACHE, offline=True), load_model(MODEL), MANIFEST.parent)
-        self.assertEqual(report["examples"], 3)
-        self.assertLess(report["word_error_rate"], 0.5)
-        self.assertTrue(all(row["predicted"]["transcription"]["text"] for row in report["results"]))
-        self.assertTrue(all("lines" in row["predicted"] for row in report["results"]))

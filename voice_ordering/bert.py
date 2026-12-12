@@ -53,7 +53,7 @@ def word_sequences(prediction_ids, label_ids):
 
 
 def train(train_path, dev_path, output_dir, pretrained, epochs, batch_size,
-          learning_rate, seed, fp16=False, cpu=False):
+          learning_rate, seed, fp16=False, cpu=False, augment=False):
     """Train BERT and save the model, predictions, and shared validation metrics."""
     from transformers import (
         AutoModelForTokenClassification,
@@ -72,6 +72,13 @@ def train(train_path, dev_path, output_dir, pretrained, epochs, batch_size,
     if {row["id"] for row in train_rows} & {row["id"] for row in dev_rows}:
         raise ValueError("Training and validation example IDs overlap")
 
+    from .crf import augment_training
+    import torch
+
+    if fp16 and not torch.cuda.is_available():
+        raise RuntimeError("BERT --fp16 training requires an accessible CUDA GPU")
+
+    fit_rows = augment_training(train_rows, dev_rows, seed) if augment else train_rows
     output_dir = Path(output_dir)
     set_seed(seed)
     tokenizer = AutoTokenizer.from_pretrained(pretrained, use_fast=True)
@@ -117,7 +124,7 @@ def train(train_path, dev_path, output_dir, pretrained, epochs, batch_size,
     trainer = Trainer(
         model=model,
         args=args,
-        train_dataset=prepare_rows(train_rows),
+        train_dataset=prepare_rows(fit_rows),
         eval_dataset=dev_features,
         processing_class=tokenizer,
         data_collator=DataCollatorForTokenClassification(tokenizer),
@@ -142,6 +149,10 @@ def train(train_path, dev_path, output_dir, pretrained, epochs, batch_size,
         "pretrained_revision": getattr(model.config, "_commit_hash", None),
         "schema_version": SCHEMA_VERSION,
         "train_examples": len(train_rows),
+        "fit_examples": len(fit_rows),
+        "augmented_examples": len(fit_rows) - len(train_rows),
+        "augmentation_seed": seed if augment else None,
+        "fit_rows_sha256": hashlib.sha256(json.dumps(fit_rows, sort_keys=True).encode()).hexdigest(),
         "validation_examples": len(dev_rows),
         "input_sha256": {
             "train": hashlib.sha256(Path(train_path).read_bytes()).hexdigest(),

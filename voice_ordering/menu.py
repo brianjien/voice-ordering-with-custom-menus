@@ -28,6 +28,8 @@ FOOD_ALIASES = {phrase_key(name): aliases for name, aliases in {
     "fish sandwich": ["fish filet sandwich", "fish fillet sandwich"],
     "buttermilk pancakes": ["stack of pancakes", "pancake stack"],
     "crunchwrap supreme": ["crunch wrap supreme"],
+    "cuban sandwich": ["cubano"],
+    "avocado toast": ["avo toast"],
     "espresso": ["expresso"],
     "iced caramel macchiato": ["ice caramel macchiato"],
     "kids meal": ["kid's meal", "kid meal"],
@@ -54,6 +56,8 @@ def short_aliases(entry):
         return set()
     bases = [main, *(main[i:] for i in range(1, len(main) - 1))]
     bases = [base for base in bases if base and base[0] not in {"with", "and", "or", "of", "the", "a", "an", "on", "in"}]
+    if len(main) >= 3 and main[-1] in {"breast", "bowl", "plate", "sandwich", "link"}:
+        bases.append(main[:-1])
     return {key for base in bases for key in (base, base + detail, detail + base)}
 
 

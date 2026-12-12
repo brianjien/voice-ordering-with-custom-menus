@@ -17,6 +17,12 @@ def positive_int(value):
     return number
 
 
+def file_sha256(path):
+    """Hash model weights without loading the file into memory."""
+    with Path(path).open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
 def load_tagger(backend, path):
     """Load either word tagger for the shared order pipeline."""
     if backend == "bert":
@@ -33,6 +39,10 @@ def audio_options(parser):
     parser.add_argument("--whisper-cache", default="artifacts/whisper")
     parser.add_argument("--offline", action="store_true", help="Use an already downloaded Whisper model")
     parser.add_argument("--no-menu-hints", action="store_true", help="Disable menu vocabulary hints for Whisper")
+    parser.add_argument("--retry-low-confidence", action="store_true", help="Retry uncertain menu-hinted decoding without hints")
+    parser.add_argument("--compact-menu-hints", action="store_true", help="Prioritize distinct food names before size and spice variants")
+    parser.add_argument("--beam-size", type=positive_int, default=5, help="Whisper decoding search width")
+    parser.add_argument("--menu-prompt", action="store_true", help="Use menu vocabulary in Whisper's initial prompt instead of hotwords")
     vad = parser.add_mutually_exclusive_group()
     vad.add_argument("--vad-filter", dest="vad_filter", action="store_true", help="Enable voice activity detection")
     vad.add_argument("--no-vad", dest="vad_filter", action="store_false", help="Keep quiet speech (default)")
@@ -102,6 +112,7 @@ def main():
     bert_training.add_argument("--batch-size", type=positive_int, default=16)
     bert_training.add_argument("--learning-rate", type=float, default=2e-5)
     bert_training.add_argument("--seed", type=int, default=42)
+    bert_training.add_argument("--augment", action="store_true", help="Add training-only fillers and style contrasts")
     device = bert_training.add_mutually_exclusive_group()
     device.add_argument("--fp16", action="store_true", help="Use mixed precision on a supported GPU")
     device.add_argument("--cpu", action="store_true", help="Force CPU training")
@@ -131,7 +142,8 @@ def main():
     audio_eval.add_argument("--final-test", action="store_true", help="Explicitly unlock the frozen test split once validation is complete")
     audio_options(audio_eval)
     order_eval = commands.add_parser("evaluate-orders", help="Score complete text orders")
-    order_eval.add_argument("--model", default="artifacts/crf/model.crfsuite")
+    order_eval.add_argument("--backend", choices=["crf", "bert"], default="crf")
+    order_eval.add_argument("--model")
     order_eval.add_argument("--menu", required=True)
     order_eval.add_argument("--gold", default="data/order_dev.jsonl")
     order_eval.add_argument("--predictions")
@@ -141,8 +153,9 @@ def main():
     batch.add_argument("--model", help="Path to model weights or a BERT checkpoint directory")
     batch.add_argument("--input", default="data/processed/validation.jsonl")
     batch.add_argument("--output", required=True)
-    evaluation = commands.add_parser("evaluate", help="Evaluate the CRF on the validation dataset")
-    evaluation.add_argument("--model", default="artifacts/crf/model.crfsuite")
+    evaluation = commands.add_parser("evaluate", help="Evaluate CRF or BERT on the shared validation dataset")
+    evaluation.add_argument("--backend", choices=["crf", "bert"], default="crf")
+    evaluation.add_argument("--model")
     evaluation.add_argument("--gold", default="data/processed/validation.jsonl")
     evaluation.add_argument("--predictions")
     evaluation.add_argument("--output", default="artifacts/crf/metrics.json")
@@ -181,16 +194,23 @@ def main():
         cached = json.loads(Path(args.transcripts).read_text()) if args.transcripts else None
         if cached and cached.get("manifest_sha256") != hashlib.sha256(manifest.read_bytes()).hexdigest():
             parser.error("Saved transcripts belong to a different audio manifest")
-        transcriber = None if cached else WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter)
+        transcriber = None if cached else WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter, args.menu_prompt, args.beam_size, args.compact_menu_hints, args.retry_low_confidence)
         tagger = load_tagger(args.backend, args.model)
         report = evaluate_audio(read_jsonl(manifest), transcriber, tagger,
                                 manifest.parent, Menu.load(args.menu) if args.menu else None, cached)
         report["manifest"] = str(manifest)
         report["backend"] = args.backend
+        model_path = Path(args.model or ("artifacts/bert/model" if args.backend == "bert" else "artifacts/crf/model.crfsuite"))
+        model_files = sorted(p for p in model_path.iterdir() if p.is_file()) if model_path.is_dir() else [model_path, model_path.with_suffix(".features.json")]
+        report["model_sha256"] = {str(p): file_sha256(p) for p in model_files if p.is_file()}
         report["parser_device"] = str(getattr(tagger, "device", "cpu"))
         report["asr_rerun"] = cached is None
         report["whisper_model"] = cached["whisper_model"] if cached else args.whisper_model
+        report["retry_low_confidence"] = cached.get("retry_low_confidence", False) if cached else args.retry_low_confidence
+        report["compact_menu_hints"] = cached.get("compact_menu_hints", False) if cached else args.compact_menu_hints
+        report["beam_size"] = cached.get("beam_size", 5) if cached else args.beam_size
         report["menu_hints"] = cached["menu_hints"] if cached else not args.no_menu_hints
+        report["menu_prompt"] = cached.get("menu_prompt", False) if cached else args.menu_prompt and not args.no_menu_hints
         report["vad_filter"] = cached["vad_filter"] if cached else args.vad_filter
         report["compute_type"] = cached["compute_type"] if cached else transcriber.compute_type
         report["device"] = cached["device"] if cached else transcriber.device
@@ -201,7 +221,7 @@ def main():
         report["evaluated_at_utc"] = datetime.now(timezone.utc).isoformat()
         report["manifest_sha256"] = hashlib.sha256(manifest.read_bytes()).hexdigest()
         report["source_sha256"] = {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                                   for name in ("speech.py", "orders.py", "menu.py", "crf.py", "__main__.py", "audio_sets.py", "conversation.py")}
+                                   for name in ("speech.py", "orders.py", "menu.py", "crf.py", "bert.py", "__main__.py", "audio_sets.py", "conversation.py")}
         output = Path(args.output or f"artifacts/audio/{args.backend}_metrics.json")
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -226,7 +246,7 @@ def main():
         from .bert import train
         report = train(
             args.train, args.dev, args.output, args.pretrained, args.epochs,
-            args.batch_size, args.learning_rate, args.seed, fp16=args.fp16, cpu=args.cpu,
+            args.batch_size, args.learning_rate, args.seed, fp16=args.fp16, cpu=args.cpu, augment=args.augment,
         )
         print(json.dumps({key: value for key, value in report.items() if key != "per_field"}, indent=2))
         print(f"Full report: {args.output}/metrics.json")
@@ -240,7 +260,7 @@ def main():
         from .speech import WhisperTranscriber, parse_audio
         try:
             if args.command == "transcribe":
-                transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter)
+                transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter, args.menu_prompt, args.beam_size, args.compact_menu_hints, args.retry_low_confidence)
                 result = transcriber.transcribe(args.audio, menu=Menu.load(args.menu) if args.menu else None)
             else:
                 menu = Menu.load(args.menu)
@@ -251,7 +271,7 @@ def main():
                     state = json.loads(state_path.read_text()) if state_path.exists() else None
                     session = OrderSession(menu, state)
                     if args.audio:
-                        transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter)
+                        transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter, args.menu_prompt, args.beam_size, args.compact_menu_hints, args.retry_low_confidence)
                         transcription = transcriber.transcribe(args.audio, menu)
                         result = {**session.process(transcription["text"], tagger), "transcription": transcription}
                     else:
@@ -261,7 +281,7 @@ def main():
                     temporary.write_text(json.dumps(session.state(), indent=2) + "\n")
                     temporary.replace(state_path)
                 elif args.audio:
-                    transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter)
+                    transcriber = WhisperTranscriber(args.whisper_model, args.device, args.whisper_cache, args.offline, not args.no_menu_hints, args.compute_type, args.vad_filter, args.menu_prompt, args.beam_size, args.compact_menu_hints, args.retry_low_confidence)
                     result = parse_audio(args.audio, transcriber, tagger, menu)
                 else:
                     tokens = tokenize(args.text)
@@ -275,8 +295,7 @@ def main():
         predictions = read_jsonl(args.predictions) if args.predictions else None
         tagger = None
         if predictions is None:
-            from .crf import load_model
-            tagger = load_model(args.model)
+            tagger = load_tagger(args.backend, args.model)
         report = evaluate_orders(read_jsonl(args.gold), Menu.load(args.menu), tagger, predictions)
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -299,9 +318,10 @@ def main():
         if args.predictions:
             predictions = read_jsonl(args.predictions)
         else:
-            from .crf import load_model
-            tagger = load_model(args.model)
-            predictions = [{"id": row["id"], "tokens": row["tokens"], "predicted": tagger.tag(row["tokens"])} for row in rows]
+            tagger = load_tagger(args.backend, args.model)
+            tokens = [row["tokens"] for row in rows]
+            labels = tagger.tag_batch(tokens) if args.backend == "bert" else [tagger.tag(words) for words in tokens]
+            predictions = [{"id": row["id"], "tokens": row["tokens"], "predicted": tags} for row, tags in zip(rows, labels, strict=True)]
         report = evaluate_records(rows, predictions)
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)

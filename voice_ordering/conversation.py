@@ -53,6 +53,20 @@ def prepare_turn(tokens, tags, menu):
     for pattern in POLITE:
         for match in re.finditer(r"\b(?:" + pattern + r")\b", text):
             discard(match.start(), match.end(), "social")
+    for match in re.finditer(r"\bm+h+m+\b", text):
+        discard(match.start(), match.end(), "acknowledgment")
+    for match in re.finditer(r"\b(?:i'm|i am|we're|we are) going to (?=(?:need|want|order|have|get|take)\b)", text):
+        discard(match.start(), match.end(), "request_lead_in")
+    lead = re.match(r"(?:it's|it is|this is) (?:a|an|our|the) ", text)
+    if lead:
+        following = next((index for begin, _, index in offsets if begin >= lead.end()), None)
+        if following in protected:
+            discard(lead.start(), lead.end(), "item_lead_in")
+    for pattern in (r"\b(?:is |are )?what (?:i|we) (?:want|need|would like)\s*$",
+                    r"\bfor (?:my|our) (?:friends?|wife|husband|partners?|family|kids|children)\s*$"):
+        match = re.search(pattern, text)
+        if match and protected:
+            discard(match.start(), match.end(), "request_context")
     if len(offsets) > 1 and rows[0][1] in {"great", "perfect", "wonderful"} and rows[1][0] in protected:
         discard(*offsets[0][:2], "social")
     for match in re.finditer(r"\b(?:customize|option) (?:that|it) (?=with\b)", text):
