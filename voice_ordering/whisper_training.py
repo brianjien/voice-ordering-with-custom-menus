@@ -155,6 +155,8 @@ def load_audio_split(path):
         raise ValueError(f"Empty audio split: {path}")
     for row in rows:
         row["audio"] = str((path.parent / row["audio"]).resolve())
+        if row.get("menu"):
+            row["menu"] = str((path.parent / row["menu"]).resolve())
         digest = hashlib.sha256(Path(row["audio"]).read_bytes()).hexdigest()
         if not row["text"].strip() or digest != row["audio_sha256"]:
             raise ValueError(f"Invalid audio reference: {row['id']}")

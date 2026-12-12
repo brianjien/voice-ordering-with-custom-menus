@@ -6,7 +6,7 @@ from time import perf_counter
 import hashlib
 import re
 
-from .menu import Menu
+from .menu import FOOD_ALIASES, Menu, phrase_key
 from .orders import structure_order
 from .text import normalize, tokenize
 
@@ -34,6 +34,8 @@ def menu_hotwords(menu, tokenizer, budget=200):
     """Fit menu names and aliases into Whisper's context budget."""
     names = [item["name"] for item in menu.items]
     names.extend(alias for item in menu.items for alias in item.get("aliases", []))
+    names.extend(alias for item in menu.items
+                 for alias in FOOD_ALIASES.get(phrase_key(item["name"].split(" (")[0]), []))
     selected, seen = [], set()
     for name in names:
         key = normalize(name)
@@ -146,6 +148,10 @@ def turn_outcome(order):
                 break
         else:
             return "specific_clarification"
+    if (not any(line["menu_item_id"] for line in order["lines"]) and len(order["clarifications"]) == 1
+            and order["clarifications"][0]["field"] == "confirm_item"
+            and all(issue["code"] in {"no_items_recognized", "unknown_item", "unrecognized_text"} for issue in issues)):
+        return "item_confirmation"
     if order["status"] in {"non_order", "menu_question"}:
         return order["status"]
     if any(q["field"] == "repeat" for q in order["clarifications"]):
@@ -172,10 +178,13 @@ def compare_turns(results):
     for key in ("whisper", "reference"):
         counts = Counter(row["turn_outcomes"][key] for row in results)
         count = sum(counts[status] for status in handled)
-        summary[key] = {"outcomes": dict(counts), "handled_turns": count, "handled_turn_rate": count / len(results)}
+        actionable = count + counts["item_confirmation"]
+        summary[key] = {"outcomes": dict(counts), "handled_turns": count, "handled_turn_rate": count / len(results),
+                        "actionable_turns": actionable, "actionable_turn_rate": actionable / len(results)}
     return {
         **summary, "paired_counts": dict(pairs),
         "definition": "Ready orders and specific questions covering every missing field count as handled. "
+                      "Actionable turns also include a distinct yes/no menu-item confirmation; the customer must answer before an item is selected. "
                       "Generic repeat requests and non-order turns are shown separately. All selected clips stay in the denominator. "
                       "Human-reviewed actions and final carts are needed to measure correctness.",
     }
@@ -238,13 +247,13 @@ def evaluate_audio(rows, transcriber, tagger, root=".", menu=None, previous=None
         "turns_with_notes_for_review": sum(any(note["requires_review"] for note in row["predicted"]["notes"]) for row in results),
         "turn_handling": compare_turns(results),
         "order_accuracy": None,
-        "scope": "Food-domain audio pipeline check; source context/payment turns are retained. No human-labeled single-turn carts supplied; clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
+        "scope": "Selected audio manifest pipeline check; no human-labeled single-turn carts supplied. Clarification rate is not order accuracy. First clip timing includes Whisper model loading.",
         "normalization": "Word error rate ignores case and punctuation; number spellings are unchanged.",
         "results": results,
     }
     if cached is not None:
         report.update(timing_scope="Parser replay of frozen Whisper transcripts; no new inference or full-pipeline timing",
-                      scope="Frozen Whisper transcript replay over the same audio cohort; no human-labeled single-turn carts; dialogue status is diagnostic.",
+                      scope="Frozen Whisper transcript replay over the selected audio manifest; no human-labeled single-turn carts; dialogue status is diagnostic.",
                       mean_parsing_seconds=seconds / len(rows), pipeline_seconds=None,
                       mean_pipeline_seconds=None, real_time_factor=None)
         for row in results:

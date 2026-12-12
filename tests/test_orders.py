@@ -67,6 +67,17 @@ class OrderTests(unittest.TestCase):
         self.assertEqual([line["menu_item_id"] for line in self.parse("pizza salad", menu=split)["lines"]], ["pizza salad"])
         diet = Menu({"id": "diet", "items": [{"id": "vegan", "name": "Vegan Cheese Pizza"}]})
         self.assertTrue(self.parse("cheese pizza", menu=diet)["needs_clarification"])
+        burgers = Menu({"id": "burgers", "items": [{"id": "classic", "name": "Classic Burger"},
+                                                   {"id": "regular", "name": "Regular Burger"}]})
+        self.assertEqual(self.parse("regular burger", menu=burgers)["lines"][0]["menu_item_id"], "regular")
+        aliases = Menu({"id": "aliases", "items": ["Classic Burger", "Fettuccine Alfredo", "Veggie Pizza", "BLT"]})
+        for spoken, expected in [("regular burger", "Classic Burger"), ("creamy pasta", "Fettuccine Alfredo"),
+                                 ("garden pizza", "Veggie Pizza"), ("bacon sandwich", "BLT")]:
+            with self.subTest(spoken=spoken):
+                self.assertEqual(self.parse(spoken, menu=aliases)["lines"][0]["menu_item_id"], expected)
+        pasta = Menu({"id": "pasta", "items": ["Penne Marinara"]})
+        self.assertEqual(self.parse("Penne, Penne Marinara", menu=pasta)["lines"][0]["menu_item_id"], "Penne Marinara")
+        self.assertFalse(self.parse("Penne, Penne Marinara", menu=pasta)["needs_clarification"])
 
     def test_quantities(self):
         cases = [
@@ -83,6 +94,19 @@ class OrderTests(unittest.TestCase):
                     self.assertEqual([line["quantity"] for line in result["lines"]], counts)
                     if option:
                         self.assertEqual(result["lines"][0]["customizations"], [{"option_id": option, "action": "add"}])
+
+        menu = Menu({"id": "asr", "items": ["BBQ Bacon Burger", "Carnitas Tacos", "Drunken Noodles"]})
+        noisy = self.parse("okay 42 can I have uh BBQ Bacon Burger", menu=menu)
+        self.assertIsNone(noisy["lines"][0]["quantity"])
+        self.assertIn("invalid_quantity", {issue["code"] for issue in noisy["issues"]})
+        self.assertIn("How many would you like?", [question["question"] for question in noisy["clarifications"]])
+        for text, item in [("En Carnitas Tacos", "Carnitas Tacos"),
+                           ("and his Drunken Noodles", "Drunken Noodles")]:
+            parsed = self.parse(text, menu=menu)
+            self.assertEqual(parsed["lines"][0]["menu_item_id"], item)
+            self.assertFalse(parsed["needs_clarification"], parsed["issues"])
+        self.assertIn("unrecognized_text", {issue["code"] for issue in
+                      self.parse("Why can't I get Carnitas Tacos", menu=menu)["issues"]})
 
     def test_invalid_requests(self):
         cases = [
@@ -332,6 +356,14 @@ class OrderTests(unittest.TestCase):
         menu = Menu({"id": "pizza", "items": ["Four-Cheese Pizza (Small)", "Four-Cheese Pizza (Large)"]})
         self.assertEqual(self.parse("quattro formaggi", menu=menu)["clarifications"][0]["field"], "size")
         self.assertEqual(self.parse("two large quattro formaggi", menu=menu)["lines"][0]["quantity"], 2)
+        self.assertEqual(self.parse("Quattro Famaghi", menu=menu)["clarifications"][0]["question"],
+                         "Did you mean Four-Cheese Pizza?")
+        variants = Menu({"id": "curry", "items": ["Palak Paneer (Mild)", "Palak Paneer (Spicy)"]})
+        session = OrderSession(variants)
+        self.assertEqual(session.process("Mild Palak Painter", tagger)["clarifications"][0]["confirmed_text"],
+                         "mild Palak Paneer")
+        self.assertEqual(session.process("yes", tagger)["lines"][0]["menu_item_id"], "Palak Paneer (Mild)")
+        self.assertNotIn("confirm_item", [q["field"] for q in self.parse("no Quattro Famaghi", menu=menu)["clarifications"]])
 
     def test_food_and_serving_notes(self):
         order = self.parse("one burger without truffle aioli, to go")

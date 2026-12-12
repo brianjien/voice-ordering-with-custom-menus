@@ -21,6 +21,10 @@ def phrase_key(text):
 
 
 FOOD_ALIASES = {phrase_key(name): aliases for name, aliases in {
+    "blt": ["bacon sandwich"],
+    "classic burger": ["regular burger", "hamburger"],
+    "double burger": ["double stack", "two patty burger"],
+    "fettuccine alfredo": ["creamy pasta", "alfredo pasta"],
     "fish sandwich": ["fish filet sandwich", "fish fillet sandwich"],
     "buttermilk pancakes": ["stack of pancakes", "pancake stack"],
     "crunchwrap supreme": ["crunch wrap supreme"],
@@ -29,9 +33,12 @@ FOOD_ALIASES = {phrase_key(name): aliases for name, aliases in {
     "kids meal": ["kid's meal", "kid meal"],
     "white pizza": ["pizza bianca", "bianca pizza"],
     "four cheese pizza": ["quattro formaggi", "pizza quattro formaggi"],
-    "penne marinara": ["red sauce penne"],
-    "grilled cheese": ["toasted cheese sandwich"],
+    "penne marinara": ["red sauce penne", "marinara pasta"],
+    "penne alla vodka": ["vodka pasta", "pink sauce penne"],
+    "grilled cheese": ["toasted cheese sandwich", "cheese sandwich"],
+    "spaghetti carbonara": ["egg pasta", "bacon pasta"],
     "spaghetti & meatballs": ["spaghetti with meatballs"],
+    "veggie pizza": ["garden pizza", "vegetable pizza"],
     "bagel with lox": ["lox bagel"],
 }.items()}
 
@@ -52,13 +59,16 @@ def short_aliases(entry):
 
 def alias_index(options):
     """Prefer full menu aliases over shortened names."""
-    exact, shortened = {}, {}
+    exact, shortened, derived = {}, {}, {}
     for option in options:
-        for key in Menu.aliases(option):
+        primary = Menu.aliases(option, derived=False)
+        for key in primary:
             exact.setdefault(key, {})[option["id"]] = option
+        for key in Menu.aliases(option) - primary:
+            derived.setdefault(key, {})[option["id"]] = option
         for key in short_aliases(option):
             shortened.setdefault(key, {})[option["id"]] = option
-    return {**shortened, **exact}
+    return {**derived, **shortened, **exact}
 
 
 def entries(values):
@@ -144,7 +154,7 @@ class Menu:
         return cls(json.loads(Path(path).read_text(encoding="utf-8")))
 
     @staticmethod
-    def aliases(entry):
+    def aliases(entry, derived=True):
         """List normalized entry aliases."""
         names = [entry["name"], *entry.get("aliases", [])]
         match = re.fullmatch(r"(.*?)\s*\(([^()]+)\)\s*", entry["name"])
@@ -155,10 +165,11 @@ class Menu:
             words = base.split()
             if len(words) == 2:
                 names.append(" ".join(reversed(words)) + (f" {match[2]}" if match else ""))
-            for alias in FOOD_ALIASES.get(phrase_key(base), []):
-                names.append(alias)
-                if match:
-                    names.extend((f"{alias} {match[2]}", f"{match[2]} {alias}"))
+            if derived:
+                for alias in FOOD_ALIASES.get(phrase_key(base), []):
+                    names.append(alias)
+                    if match:
+                        names.extend((f"{alias} {match[2]}", f"{match[2]} {alias}"))
         return {phrase_key(alias) for alias in names}
 
     @classmethod
@@ -242,7 +253,7 @@ class Menu:
     def confirmation_name(self, text):
         """Find a distinct, similarly spelled menu name for a yes/no question."""
         spoken = "".join(phrase_key(text))
-        if len(spoken) < 6:
+        if len(spoken) < 8:
             return None
         scores = {}
         for item in self.items:
@@ -250,11 +261,13 @@ class Menu:
                 continue
             name = item["name"]
             base = name.split(" (")[0]
-            for form, answer in [(name, name), (base, base)]:
-                key = "".join(phrase_key(form))
+            forms = [(phrase_key(name), name), (phrase_key(base), base)]
+            forms.extend((alias, base) for alias in self.aliases(item) | short_aliases(item))
+            for alias, answer in forms:
+                key = "".join(alias)
                 if key and key[0] == spoken[0]:
                     scores[answer] = max(scores.get(answer, 0), SequenceMatcher(None, spoken, key).ratio())
         ranked = sorted(scores, key=scores.get, reverse=True)
-        if ranked and scores[ranked[0]] >= 0.84 and (len(ranked) == 1 or scores[ranked[0]] - scores[ranked[1]] >= 0.06):
+        if ranked and scores[ranked[0]] >= 0.8 and (len(ranked) == 1 or scores[ranked[0]] - scores[ranked[1]] >= 0.08):
             return ranked[0]
         return None

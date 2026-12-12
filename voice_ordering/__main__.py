@@ -56,6 +56,10 @@ def main():
     audio_tests.add_argument("--exclude", nargs="+", required=True, help="Training and validation manifests to exclude")
     audio_tests.add_argument("--menus", default="menus")
     audio_tests.add_argument("--output", default="data/processed/food_audio_test.jsonl")
+    audio_splits = commands.add_parser("prepare-audio-splits", help="Select menu-matched DoorDash orders and freeze task-level train/validation/test splits")
+    audio_splits.add_argument("--raw", default="data/raw/doordash")
+    audio_splits.add_argument("--output", default="data/processed/restaurant_audio")
+    audio_splits.add_argument("--seed", type=int, default=42)
     prep = commands.add_parser("prepare", help="Prepare shared training and validation data")
     prep.add_argument("--raw", default="data/raw")
     prep.add_argument("--output", default="data/processed")
@@ -76,8 +80,8 @@ def main():
     audio_prep.add_argument("--seed", type=int, default=42)
     audio_prep.add_argument("--keep-validation", help="Keep an existing validation cohort when adding training audio")
     whisper_training = commands.add_parser("train-whisper", help="Fine-tune Whisper adapters on CUDA")
-    whisper_training.add_argument("--train", default="data/processed/audio/train.jsonl")
-    whisper_training.add_argument("--dev", default="data/processed/audio/validation.jsonl")
+    whisper_training.add_argument("--train", default="data/processed/restaurant_audio/train.jsonl")
+    whisper_training.add_argument("--dev", default="data/processed/restaurant_audio/validation.jsonl")
     whisper_training.add_argument("--output", default="artifacts/whisper_finetuned")
     whisper_training.add_argument("--pretrained", default="openai/whisper-base.en")
     whisper_training.add_argument("--epochs", type=positive_int, default=3)
@@ -124,6 +128,7 @@ def main():
     audio_eval.add_argument("--menu", help="Override the dataset's projected restaurant menus")
     audio_eval.add_argument("--output")
     audio_eval.add_argument("--transcripts", help="Replay a saved audio report's Whisper transcripts without rerunning ASR")
+    audio_eval.add_argument("--final-test", action="store_true", help="Explicitly unlock the frozen test split once validation is complete")
     audio_options(audio_eval)
     order_eval = commands.add_parser("evaluate-orders", help="Score complete text orders")
     order_eval.add_argument("--model", default="artifacts/crf/model.crfsuite")
@@ -159,10 +164,20 @@ def main():
     elif args.command == "prepare-audio-tests":
         from .audio_sets import prepare_tests
         print(json.dumps(prepare_tests(args.manifests, args.output, args.menus, args.exclude), indent=2))
+    elif args.command == "prepare-audio-splits":
+        from .audio_sets import prepare_splits
+        print(json.dumps(prepare_splits(args.raw, args.output, args.seed), indent=2))
     elif args.command == "evaluate-audio":
         from .menu import Menu
         from .speech import WhisperTranscriber, evaluate_audio
         manifest = Path(args.manifest)
+        split_file = manifest.parent / "split.json"
+        if manifest.name == "test.jsonl" and split_file.is_file():
+            if not args.final_test:
+                parser.error("Frozen test split: finish validation, then use --final-test once")
+            expected = json.loads(split_file.read_text())["splits"]["test"]["sha256"]
+            if hashlib.sha256(manifest.read_bytes()).hexdigest() != expected:
+                parser.error("Frozen test manifest changed since split creation")
         cached = json.loads(Path(args.transcripts).read_text()) if args.transcripts else None
         if cached and cached.get("manifest_sha256") != hashlib.sha256(manifest.read_bytes()).hexdigest():
             parser.error("Saved transcripts belong to a different audio manifest")

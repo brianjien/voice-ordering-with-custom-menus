@@ -32,7 +32,7 @@ NEGATIVE = {"no", "not", "without", "hold", "avoid", "skip", "remove", "except",
 POSITIVE = {"with", "add", "include", "plus", "but"}
 FILLER = set("i i'd i'll would like want need please can could you get give me have order ordering for my the a an and or also then with without no not hold avoid skip remove except add include plus but of on top it make that comes come along as well x times quantity any thanks thank to try prefer wanted put in place do don't dont sure absolutely definitely okay ok yeah yep so wait right".split())
 FILLER.update("may will we we're we'll gonna sir hi hello alright howdy there those".split())
-FILLER.update({"let", "let's", "lets", "just", "gotta", "yes", "well", "oh"})
+FILLER.update({"let", "let's", "lets", "just", "gotta", "yes", "well", "oh", "en", "his"})
 DIMENSIONS = {"SIZE": "sizes", "STYLE": "styles", "CONTAINER": "containers", "VOLUME": "volumes", "TOPPING": "customizations"}
 NAMED_SIZE = (r"(?:size )?(?P<size>extra large|small|medium|large) (?:for|of) (?:the |my )?"
               r"(?P<item>[\w'-]+(?: [\w'-]+)*?)(?: please)?[ .!?]*")
@@ -146,6 +146,11 @@ def revise_details(tokens, tags, anchor, fragment, fragment_tags, first, replace
 def repair_utterance(tokens, tags, menu):
     """Apply clear revisions within one utterance."""
     tokens, tags = clean_speech(tokens, tags)
+    for index in range(len(tokens) - 4, -1, -1):
+        if (tokens[index + 1] == "," and normalize(tokens[index]) == normalize(tokens[index + 2])
+                and any(match["start"] == 0 and match["end"] >= 2
+                        for match in Menu.matches(tokens[index + 2:], menu.items))):
+            tokens, tags = tokens[:index] + tokens[index + 2:], tags[:index] + tags[index + 2:]
     spoken = " ".join(map(normalize, tokens))
     replacement = re.search(
         r"\b(?:(?:actually|sorry)\s+[,.]?\s*)?instead of (?:the |a |an )?"
@@ -607,16 +612,20 @@ def item_confirmation(tokens, menu):
         r"(?:(?P<restart>[\w]+) , (?=(?P=restart)\b))?(?P<dish>[\w]+(?: [\w]+){0,4}?)(?: please)?", spoken)
     if not match:
         return None
-    words = set(match["dish"].split())
+    dish = match["dish"]
+    qualifier = ""
+    if dish.split()[0] in {"mild", "spicy", "small", "medium", "large"} and len(dish.split()) > 1:
+        qualifier, dish = dish.split(" ", 1)
+    words = set(dish.split())
     if words & (FILLER | COUNT_WORDS | NEGATIVE | {"allergic", "allergy", "free", "vegan", "vegetarian",
                                                   "decaf", "small", "large", "medium", "extra", "light",
                                                   "mild", "spicy", "gluten", "dairy", "nut", "nuts"}):
         return None
-    name = menu.confirmation_name(match["dish"])
+    name = menu.confirmation_name(dish)
     if name is None:
         return None
     return {"line": None, "field": "confirm_item", "question": f"Did you mean {name}?",
-            "choices": ["yes", "no"], "confirmed_text": " ".join(filter(None, (match["count"], name)))}
+            "choices": ["yes", "no"], "confirmed_text": " ".join(filter(None, (match["count"], qualifier, name)))}
 
 
 def structure_order(tokens, tags, menu, tagger=None):
@@ -772,7 +781,15 @@ def structure_order(tokens, tags, menu, tagger=None):
             suffix = " ".join(normalize(word) for word in tokens[count["end"]:end] if word.isalnum())
             reference = re.fullmatch(r"(?:(?:can|could|may) (?:i|we) (?:have|get)|(?:i|we) (?:want|need|will take)|make it)", bridge)
             reference = reference and re.fullmatch(r"of (?:them|those|these)(?: please)?", suffix)
-            valid_position = count["end"] <= anchor["start"] or all(word in {"x", "times", "quantity", "of"} for word in bridge.split()) or reference
+            request_after_count = re.search(
+                r"\b(?:can|could|may) (?:i|we) (?:please )?(?:get|have)\b",
+                " ".join(normalize(word) for word in tokens[count["end"]:anchor["start"]]),
+            )
+            stray_count = (request_after_count and count["start"] > start and count["text"].isdigit()
+                           and int(count["text"]) > 10)
+            valid_position = (count["end"] <= anchor["start"] and not stray_count
+                              or bool(bridge) and all(word in {"x", "times", "quantity", "of"} for word in bridge.split())
+                              or reference)
             try:
                 line["quantity"] = quantity(count["text"])
                 signed_negative = count["start"] > start and tokens[count["start"] - 1] in {"-", "−"}
@@ -909,6 +926,9 @@ def structure_order(tokens, tags, menu, tagger=None):
                               "question": f"Which menu item did you mean by {entry['text']}?"})
         elif entry["code"] == "context_required":
             questions.append({"line": None, "field": "context", "choices": [], "question": "Which item are you referring to?"})
+        elif entry["code"] == "invalid_quantity":
+            questions.append({"line": entry["line"], "field": "quantity", "choices": [],
+                              "question": "How many would you like?"})
         elif entry["code"] == "incomplete_request":
             questions.append({"line": entry.get("line"), "field": "item", "choices": [], "question": "What else would you like?"})
         elif entry["code"] == "missing_variant":

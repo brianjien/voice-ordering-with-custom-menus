@@ -74,6 +74,8 @@ class SpeechTests(unittest.TestCase):
         self.assertEqual(menu_hotwords(menu, tokenizer, budget=3), "Hawaiian Pizza")
         self.assertEqual(menu_hotwords(menu, tokenizer, budget=10), "Hawaiian Pizza, Linguine with Clam Sauce")
         self.assertIsNone(menu_hotwords(menu, tokenizer, budget=0))
+        burger = Menu({"id": "burger", "items": [{"id": "classic", "name": "Classic Burger"}]})
+        self.assertIn("regular burger", menu_hotwords(burger, tokenizer, budget=10))
 
     def test_transcription_and_input_errors(self):
         engine = Mock()
