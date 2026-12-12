@@ -5,123 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Voice Order</title>
   <style>
-    :root {
-      font-family: "Avenir Next", system-ui, sans-serif;
-      color: #1b2a24;
-      background: #edf2ee;
-      font-synthesis: none;
-    }
+    :root { font-family: Arial, Helvetica, sans-serif; color: #30363d; background: #f5f6f7; font-synthesis: none; }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    .shell { width: min(1080px, calc(100% - 48px)); margin: 0 auto; }
-    .workspace {
-      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: start; gap: 22px; margin: 56px auto;
-    }
-    .panel { border-radius: 22px; min-width: 0; padding: 32px; }
-    .recorder {
-      min-height: 424px; color: #f5fbf6; background: #1a3028;
-      border: 1px solid #29473a; display: flex; flex-direction: column;
-    }
-    h1, h2 { margin: 0; font-weight: 750; letter-spacing: -0.035em; }
-    h1 { font-size: clamp(2rem, 4.6vw, 3.15rem); line-height: 1.04; }
-    h2 { font-size: 1.55rem; line-height: 1.2; }
-    .hint { color: #c3d6c9; margin: 12px 0 0; line-height: 1.55; }
-    .waveform {
-      height: 97px; display: flex; gap: 6px; align-items: center;
-      justify-content: center; margin: 26px 0 18px;
-      border-top: 1px solid #4a6157; border-bottom: 1px solid #4a6157;
-    }
-    .waveform i {
-      width: 5px; height: var(--height); border-radius: 4px; background: #83a993;
-      opacity: 0.72;
-    }
-    .recorder[data-recording="true"] .waveform i {
-      background: #cdf49f; opacity: 1;
-      animation: pulse 0.8s ease-in-out alternate infinite;
-      animation-delay: var(--delay);
-    }
-    @keyframes pulse { from { transform: scaleY(0.55); } to { transform: scaleY(1.25); } }
-    .choices {
-      display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-      gap: 12px; margin-top: 22px;
-    }
-    .choice { min-width: 0; }
-    .choice label { display: block; margin-bottom: 6px; color: #d7e9dc; font-size: 0.9rem; font-weight: 650; }
-    .select-wrap { position: relative; }
-    .select-wrap::after {
-      content: ""; width: 7px; height: 7px; position: absolute; right: 15px;
-      top: 17px; border-right: 2px solid #bfdbca; border-bottom: 2px solid #bfdbca;
-      transform: rotate(45deg); pointer-events: none;
-    }
-    .choice select {
-      appearance: none; width: 100%; min-height: 45px; background: #2a4539;
-      color: #f5fbf6; border: 1px solid #5a7666; border-radius: 8px;
-      padding: 0 30px 0 10px; font: inherit; font-size: 0.92rem;
-    }
-    .choice select:focus-visible { outline: 2px solid #caf299; outline-offset: 2px; }
-    .choice select:disabled { opacity: 0.68; }
-    .order-source { color: #53665a; margin: 8px 0 0; font-size: 0.92rem; }
-    .controls { display: flex; gap: 16px; align-items: center; }
-    button {
-      display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
-      min-height: 51px; border: 0; border-radius: 12px; padding: 0 17px;
-      background: #caf299; color: #172c22; font: inherit; font-weight: 750;
-    }
-    button:hover:not(:disabled) { background: #dcfab9; }
-    button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-    button:disabled { opacity: 0.64; cursor: wait; }
-    .record-mark { width: 10px; height: 10px; background: currentColor; border-radius: 50%; }
-    .recorder[data-recording="true"] .record-mark { border-radius: 2px; }
-    .timer { font-variant-numeric: tabular-nums; color: #d3e5d8; }
-    .status { color: #c3d6c9; min-height: 2.7em; margin: 16px 0 0; line-height: 1.35; }
-    .status[data-error="true"] { color: #ffd3b9; }
-    .receipt { min-height: 424px; background: #ffffff; border: 1px solid #d5e0d7; }
-    .receipt-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .badge {
-      background: #e1f2d7; color: #264c30; padding: 5px 9px; border-radius: 7px;
-      font-weight: 700; font-size: 0.85rem;
-    }
-    .badge[data-review="true"] { color: #6b4313; background: #faeac9; }
-    .empty { color: #52645a; line-height: 1.55; padding: 23px 0 18px; }
-    .lines, .questions { padding: 0; margin: 22px 0; list-style: none; }
-    .order-line {
-      display: grid; grid-template-columns: 42px minmax(0, 1fr);
-      align-items: start; gap: 12px; border-top: 1px solid #e0e8e1; padding: 14px 0;
-    }
-    .quantity {
-      text-align: center; padding: 4px 6px; border-radius: 7px;
-      background: #edf3eb; color: #2f5038; font-variant-numeric: tabular-nums;
-    }
-    .item-name, .item-detail { margin: 0; overflow-wrap: anywhere; }
-    .item-name { font-weight: 750; }
-    .item-detail { color: #53665a; margin-top: 4px; font-size: 0.94rem; }
-    .questions {
-      border-left: 3px solid #d1a955; background: #fcf6e8; padding: 9px 13px;
-      color: #58401f; font-size: 0.95rem;
-    }
-    .questions li + li { margin-top: 7px; }
-    .transcript {
-      margin: 0; border-top: 1px solid #dce7de; padding: 17px 0 0;
-    }
-    .transcript h3 { margin: 0 0 6px; color: #42584a; font-size: 0.9rem; }
-    .transcript p { color: #42584a; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #b3bfcc; outline-offset: 3px; }
+    .shell { width: min(1240px, calc(100% - 56px)); margin: 0 auto; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 48px; align-items: start; padding: 36px 0 64px; }
+    .panel { min-width: 0; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 10px; font-size: 28px; line-height: 1.12; letter-spacing: -1px; }
+    h2 { margin-bottom: 0; font-size: 21px; letter-spacing: -.3px; }
+    .hint { color: #62666e; font-size: 14px; line-height: 1.6; max-width: 550px; }
+    .choices { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 16px; margin: 24px 0; }
+    .choice label { display: block; margin-bottom: 7px; color: #656970; font-size: 12px; font-weight: 600; }
+    .choice select { width: 100%; min-height: 44px; padding: 10px 30px 10px 12px; color: #161616; background: #fff; border: 1px solid #d7d9df; border-radius: 5px; }
+    .controls { display: flex; gap: 14px; align-items: center; }
+    #record, #send-reply, #confirm-order { min-height: 44px; border: 0; border-radius: 5px; background: #526174; color: #fff; padding: 12px 18px; font-weight: 600; font-size: 14px; }
+    #record:hover:not(:disabled), #send-reply:hover:not(:disabled) { background: #435165; }
+    .record-mark { display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: #fff; border-radius: 50%; }
+    .recorder[data-recording="true"] #record { background: #b91c1c; }
+    .recorder[data-recording="true"] .record-mark { border-radius: 1px; }
+    .timer { color: #b91c1c; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .status { min-height: 20px; margin: 12px 0 28px; color: #62666e; font-size: 13px; line-height: 1.5; }
+    .status[data-error="true"] { color: #b91c1c; }
+    .menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #e5e7eb; padding-top: 26px; }
+    .menu-heading h2 { font-size: 21px; }
+    #menu-search { width: 190px; min-width: 0; padding: 10px 12px; border: 1px solid #d7d9df; border-radius: 5px; font-size: 13px; }
+    .menu-list { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; list-style: none; margin: 16px 0 0; padding: 0; }
+    .menu-list > li { max-width: 100%; }
+    .menu-tab { border: 1px solid #dde2e7; background: #f0f2f4; border-radius: 4px; overflow: hidden; }
+    .menu-tab summary { font-size: 13px; font-weight: 400; padding: 9px 12px; color: #4b5563; list-style: none; }
+    .menu-tab summary::-webkit-details-marker { display: none; }
+    .menu-tab[open] { max-width: 300px; background: #fafbfc; }
+    .menu-tab[open] summary { border-bottom: 1px solid #e1e5e9; }
+    .menu-info { padding: 10px 12px; font-size: 12px; line-height: 1.6; color: #667085; }
+    .menu-info p { margin: 0 0 6px; }
+    .menu-info p:last-child { margin-bottom: 0; }
+    summary { cursor: pointer; }
+    .receipt { position: sticky; top: 24px; padding: 25px; background: #fcfcfd; border: 1px solid #e1e3e8; border-radius: 7px; max-height: calc(100vh - 48px); overflow-y: auto; }
+    .receipt-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .badge { color: #52677e; font-size: 11px; font-weight: 600; padding: 5px 7px; background: #edf1f5; border-radius: 3px; }
+    .badge[data-review="true"] { color: #52677e; }
+    .order-source { font-size: 12px; line-height: 1.6; color: #70747c; margin: 10px 0 18px; }
+    .empty { color: #8a8e96; font-size: 14px; line-height: 1.65; padding: 32px 0; }
+    .lines { padding: 0; margin: 22px 0; list-style: none; }
+    .order-line { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 12px; border-top: 1px solid #eceef1; padding: 18px 0; }
+    .quantity { background: #f3f4f6; text-align: center; border-radius: 3px; font-size: 12px; padding: 5px 2px; }
+    .item-name { font-weight: 600; font-size: 14px; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+    .item-detail { color: #6b7280; font-size: 12px; line-height: 1.5; margin: 5px 0; overflow-wrap: anywhere; }
+    .fix-item { padding: 0; min-height: 28px; margin: 6px 14px 0 0; border: 0; background: transparent; color: #596f88; font-size: 12px; }
+    .fix-item:hover { text-decoration: underline; }
+    .fix-item.secondary { color: #6b7280; }
+    .questions { list-style: none; padding: 13px; margin: 16px 0; border-left: 2px solid #a4afbc; background: #f0f3f6; color: #45566b; font-size: 13px; line-height: 1.6; }
+    .questions li + li { margin-top: 10px; }
+    .reply { display: flex; gap: 8px; margin: 14px 0; }
+    .reply input { min-width: 0; flex: 1; padding: 12px; border: 1px solid #d7d9df; border-radius: 5px; font-size: 13px; }
+    #send-reply { background: #596f88; padding: 10px 14px; }
+    #new-order, #cancel-fix { border: 0; padding: 8px 0; background: transparent; color: #6b7280; font-size: 12px; }
+    #confirm-order { width: 100%; background: #596f88; margin-top: 14px; }
+    .transcript { border-top: 1px solid #e5e7eb; padding-top: 18px; margin-top: 20px; }
+    .transcript h3 { color: #8a8e96; font-size: 11px; font-weight: 500; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+    .transcript p { font-size: 12px; line-height: 1.65; color: #62666e; overflow-wrap: anywhere; margin: 0; }
     [hidden] { display: none !important; }
-    @media (max-width: 720px) {
-      .shell { width: calc(100% - 28px); }
-      .workspace { grid-template-columns: 1fr; gap: 15px; margin: 25px auto; }
-      .panel { padding: 24px; min-height: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .recorder[data-recording="true"] .waveform i { animation: none; }
-    }
+    @media (max-width: 920px) { .workspace { grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; } }
+    @media (max-width: 700px) { .shell { width: calc(100% - 32px); } .workspace { grid-template-columns: 1fr; padding-top: 26px; gap: 30px; } .receipt { position: static; max-height: none; } h1 { font-size: 28px; } .menu-heading { flex-wrap: wrap; } }
   </style>
 </head>
 <body>
   <main class="shell workspace">
     <section class="panel recorder" id="recording-panel" aria-labelledby="recording-title">
-      <h1 id="recording-title">Record an order</h1>
-      <p class="hint">Say a short order, then stop recording to review it.</p>
+      <h1 id="recording-title">Speak your order</h1>
+      <p class="hint">Use the menu as a reference, then record your order. Record another reply to make a change.</p>
       <div class="choices">
         <div class="choice">
           <label for="menu-select">Menu</label>
@@ -132,38 +89,35 @@
           <div class="select-wrap"><select id="backend-select" disabled><option>Loading…</option></select></div>
         </div>
       </div>
-      <div class="waveform" aria-hidden="true">
-        <i style="--height: 12px; --delay: -0.1s"></i>
-        <i style="--height: 21px; --delay: -0.3s"></i>
-        <i style="--height: 31px; --delay: -0.5s"></i>
-        <i style="--height: 19px; --delay: -0.1s"></i>
-        <i style="--height: 41px; --delay: -0.4s"></i>
-        <i style="--height: 53px; --delay: -0.2s"></i>
-        <i style="--height: 28px; --delay: -0.6s"></i>
-        <i style="--height: 62px; --delay: -0.3s"></i>
-        <i style="--height: 36px; --delay: -0.5s"></i>
-        <i style="--height: 51px; --delay: -0.2s"></i>
-        <i style="--height: 26px; --delay: -0.4s"></i>
-        <i style="--height: 17px; --delay: -0.6s"></i>
-        <i style="--height: 31px; --delay: -0.1s"></i>
-        <i style="--height: 12px; --delay: -0.3s"></i>
-      </div>
       <div class="controls">
         <button id="record" type="button" disabled><span class="record-mark" aria-hidden="true"></span><span id="record-label">Start recording</span></button>
         <span id="timer" class="timer" aria-hidden="true" hidden>00:00</span>
       </div>
       <p id="status" class="status" role="status">Ready when you are.</p>
+      <div class="menu-heading"><h2>On the menu</h2><input id="menu-search" type="search" aria-label="Search the menu" placeholder="Search menu"></div>
+      <p class="order-source">Open a menu name to see its choices. Place your order by voice.</p>
+      <ul id="menu-items" class="menu-list"></ul>
     </section>
 
     <section class="panel receipt" aria-labelledby="order-title">
       <div class="receipt-header">
-        <h2 id="order-title">Order preview</h2>
+        <h2 id="order-title">Your order</h2>
         <span id="order-badge" class="badge" hidden></span>
       </div>
       <p id="order-source" class="order-source" hidden></p>
-      <p id="empty" class="empty">Your items and customizations will appear here.</p>
+      <p id="empty" class="empty">Your order is empty. Start recording to place an order.</p>
       <ul id="lines" class="lines" aria-label="Order items" hidden></ul>
       <ul id="questions" class="questions" aria-label="Clarification questions" hidden></ul>
+      <ul id="notes" class="questions" aria-label="Unavailable requests and clarification" hidden></ul>
+      <ul id="responses" class="questions" aria-label="Menu answers" hidden></ul>
+      <p class="order-source">Answer a question to fix an item. To add something else, start with “add”.</p>
+      <button id="cancel-fix" class="secondary" type="button" hidden>Cancel item edit</button>
+      <form id="reply-form" class="reply">
+        <input id="reply" aria-label="Order or clarification reply" placeholder="Type an order or reply…" maxlength="2000" required>
+        <button id="send-reply" type="submit" disabled>Send</button>
+      </form>
+      <button id="confirm-order" type="button" disabled>Confirm order</button>
+      <button id="new-order" class="secondary" type="button" disabled>New order</button>
       <section id="transcript" class="transcript" hidden>
         <h3>Transcript</h3>
         <p id="transcript-text"></p>
@@ -182,6 +136,10 @@
     const badge = el("order-badge");
     const menuSelect = el("menu-select");
     const backendSelect = el("backend-select");
+    let orderState = {};
+    let editLine = null;
+    let pendingLine = null;
+    let menus = [];
     let recorder;
     let stream;
     let timerId;
@@ -202,13 +160,17 @@
           option.disabled = !model.available;
           return option;
         }));
+        menus = options.menus;
         menuSelect.value = options.default_menu;
+        renderMenu();
         const model = options.backends.find(candidate => candidate.available);
         if (!model) throw new Error("The demo needs a trained BERT or CRF model.");
         backendSelect.value = model.id;
         menuSelect.disabled = false;
         backendSelect.disabled = false;
         button.disabled = false;
+        el("send-reply").disabled = false;
+        el("new-order").disabled = false;
       } catch (error) {
         setStatus(error.message, true);
       }
@@ -221,38 +183,86 @@
       recorder = null;
       panel.dataset.recording = "false";
       timer.hidden = true;
-      el("record-label").textContent = "Start recording";
+      el("record-label").textContent = pendingLine ? "Record answer" : "Start recording";
       menuSelect.disabled = false;
       backendSelect.disabled = false;
       button.disabled = false;
+      el("send-reply").disabled = false;
+      el("new-order").disabled = false;
+    }
+
+    function renderMenu() {
+      const menu = menus.find(menu => menu.id === menuSelect.value);
+      const search = el("menu-search").value.toLowerCase().trim();
+      el("menu-items").replaceChildren(...(menu?.items || []).filter(item => item.name.toLowerCase().includes(search)).map(item => {
+        const li = document.createElement("li");
+        const tab = document.createElement("details");
+        tab.className = "menu-tab";
+        const name = document.createElement("summary");
+        name.textContent = item.name + (item.available ? "" : " — unavailable");
+        const info = document.createElement("div");
+        info.className = "menu-info";
+        if (item.sizes.length) {
+          const sizes = document.createElement("p");
+          sizes.textContent = "Sizes: " + item.sizes.join(" / ");
+          info.append(sizes);
+        }
+        for (const group of item.options || []) {
+          const choice = document.createElement("p");
+          choice.textContent = group.name + (group.required ? " (required)" : "") + ": " + group.choices.join(", ");
+          info.append(choice);
+        }
+        if (!item.sizes.length && !item.options?.length) info.textContent = "No additional choices listed.";
+        tab.append(name, info);
+        li.append(tab);
+        return li;
+      }));
     }
 
     function resetOrder() {
+      orderState = {};
+      el("confirm-order").disabled = true;
+      pendingLine = null;
+      editLine = null;
+      el("cancel-fix").hidden = true;
+      el("reply").value = "";
+      el("notes").replaceChildren();
+      el("responses").replaceChildren();
+      el("notes").hidden = true;
+      el("responses").hidden = true;
       lines.replaceChildren();
       questions.replaceChildren();
       for (const element of [lines, questions, badge, el("transcript"), el("order-source")]) element.hidden = true;
       el("empty").hidden = false;
-      el("empty").textContent = "Your items and customizations will appear here.";
+      el("empty").textContent = "Your order is empty. Start recording to place an order.";
+      el("record-label").textContent = "Start recording";
     }
 
     function renderOrder(order) {
+      orderState = order.state || {};
+      pendingLine = (order.clarifications || []).find(question => question.line)?.line || null;
+      el("record-label").textContent = pendingLine ? "Record answer" : "Start recording";
+      editLine = null;
+      el("cancel-fix").hidden = true;
+      questions.replaceChildren();
       el("order-source").textContent = order.menu_name + " with " + order.backend.toUpperCase();
       el("order-source").hidden = false;
       const items = order.lines || [];
+      el("confirm-order").disabled = items.length === 0;
       lines.replaceChildren();
-      for (const item of items) {
+      for (const [index, item] of items.entries()) {
         const row = document.createElement("li");
         row.className = "order-line";
         const qty = document.createElement("span");
         qty.className = "quantity";
-        qty.textContent = item.quantity == null ? "?" : item.quantity + "×";
+        qty.textContent = item.quantity == null || item.quantity === "not mentioned" ? "?" : item.quantity + "×";
         const description = document.createElement("div");
         const name = document.createElement("p");
         name.className = "item-name";
-        name.textContent = item.display_name;
+        name.textContent = item.display_name + (item.not_on_menu ? " — Not on this menu" : "");
         description.append(name);
 
-        const details = [item.size, item.style].filter(value => value && value !== "not mentioned");
+        const details = [item.show_size ? "Size: " + (item.size || "not mentioned") : null, item.style, ...(item.display_options || [])].filter(Boolean);
         for (const option of item.customizations || []) {
           if (option.display_name) {
             const action = option.action === "remove" ? "No" : option.amount === "extra" ? "Extra" : "Add";
@@ -265,23 +275,48 @@
           detail.textContent = details.join(" · ");
           description.append(detail);
         }
+        const fix = document.createElement("button");
+        fix.type = "button";
+        fix.className = "fix-item";
+        fix.textContent = "Fix item " + (index + 1);
+        fix.addEventListener("click", () => {
+          if (button.disabled || recorder) return;
+          editLine = index + 1;
+          el("cancel-fix").hidden = false;
+          el("reply").focus();
+          setStatus("Fixing item " + editLine + ". Repeat the complete corrected item by voice or text.");
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "fix-item secondary";
+        remove.textContent = "Remove item " + (index + 1);
+        remove.addEventListener("click", () => sendReply("remove item " + (index + 1)));
+        description.append(fix, remove);
         row.append(qty, description);
         lines.append(row);
       }
       lines.hidden = items.length === 0;
       const empty = el("empty");
       empty.hidden = items.length > 0;
-      empty.textContent = "The recording did not produce any order items.";
+      empty.textContent = order.not_on_menu?.length ? "Not on this menu. Choose an item from the menu or correct the transcript." : "The recording did not produce any order items.";
 
       const clarification = order.clarifications || [];
       for (const message of clarification) {
         const question = document.createElement("li");
-        question.textContent = message.question;
+        question.textContent = (message.line ? "Item " + message.line + ": " : "") + message.question + (message.display_choices?.length ? " Choices: " + message.display_choices.join(", ") : "");
         questions.append(question);
       }
       questions.hidden = clarification.length === 0;
       badge.hidden = items.length === 0 && !order.needs_clarification;
-      badge.textContent = order.needs_clarification ? "Needs clarification" : "Ready to review";
+      for (const [id, values] of [["notes", [...(order.not_on_menu || []).map(value => ({message: "Not on this menu: “" + value.text + "”"})), ...(order.notes || []).filter(note => !(order.not_on_menu || []).some(value => value.line === note.line && (value.text === note.text || value.code === note.code)))]], ["responses", order.responses || []]]) {
+        el(id).replaceChildren(...values.map(value => {
+          const li = document.createElement("li");
+          li.textContent = value.message || (value.requires_review ? "Please clarify: " : "Note: ") + value.text;
+          return li;
+        }));
+        el(id).hidden = values.length === 0;
+      }
+      badge.textContent = order.status === "confirmed" ? "Order confirmed" : order.status === "cancelled" ? "Cancelled" : order.status === "menu_question" ? "Menu question" : order.not_on_menu?.length ? "Not on this menu" : order.needs_clarification ? "Please clarify" : "Order complete";
       badge.dataset.review = String(order.needs_clarification);
       el("transcript-text").textContent = order.transcription.text;
       el("transcript").hidden = false;
@@ -298,11 +333,14 @@
         return;
       }
 
-      const selection = new URLSearchParams({menu: menuSelect.value, backend: backendSelect.value});
+      const selection = new URLSearchParams({menu: menuSelect.value, backend: backendSelect.value, state: JSON.stringify(orderState)});
+      if ((editLine ?? pendingLine) !== null) selection.set("edit_line", editLine ?? pendingLine);
       button.disabled = true;
       menuSelect.disabled = true;
       backendSelect.disabled = true;
-      setStatus("Allow microphone access to start.");
+      el("send-reply").disabled = true;
+      el("new-order").disabled = true;
+      setStatus(pendingLine ? "Record your answer for item " + (editLine ?? pendingLine) + "." : "Allow microphone access to start.");
       try {
         stream = await navigator.mediaDevices.getUserMedia({audio: true});
         recorder = new MediaRecorder(stream);
@@ -332,7 +370,7 @@
             const order = await response.json();
             if (!response.ok) throw new Error(order.error || "Could not process the order.");
             renderOrder(order);
-            setStatus(order.needs_clarification ? "Review the questions in your order." : "Recording processed.");
+            setStatus(order.needs_clarification ? "Answer the questions to update your order." : "Order updated.");
           } catch (error) {
             setStatus(error.message, true);
           } finally {
@@ -340,7 +378,6 @@
           }
         });
 
-        resetOrder();
         current.start();
         panel.dataset.recording = "true";
         el("record-label").textContent = "Stop recording";
@@ -362,6 +399,30 @@
       }
     });
 
+    el("cancel-fix").addEventListener("click", () => { if (button.disabled || recorder) return; editLine = null; el("cancel-fix").hidden = true; setStatus("Item edit cancelled."); });
+    el("confirm-order").addEventListener("click", () => sendReply("that’s my order"));
+    el("new-order").addEventListener("click", () => { resetOrder(); setStatus("Ready for a new order."); });
+    el("menu-search").addEventListener("input", renderMenu);
+    menuSelect.addEventListener("change", () => { el("menu-search").value = ""; resetOrder(); renderMenu(); setStatus("Menu changed. Start a new order."); });
+    backendSelect.addEventListener("change", () => { resetOrder(); setStatus("Model changed. Start a new order."); });
+    async function sendReply(text) {
+      if (!text || button.disabled || recorder) return;
+      for (const element of [button, menuSelect, backendSelect, el("send-reply"), el("new-order")]) element.disabled = true;
+      setStatus("Updating your order…");
+      try {
+        const response = await fetch("/api/order-text", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text, state: orderState, edit_line: editLine ?? pendingLine, menu: menuSelect.value, backend: backendSelect.value})});
+        const order = await response.json();
+        if (!response.ok) throw new Error(order.error || "Could not update the order.");
+        renderOrder(order);
+        el("reply").value = "";
+        setStatus(order.needs_clarification ? "Answer a question by typing or recording a reply." : "Order updated. You can add another item.");
+      } catch (error) { setStatus(error.message, true); }
+      finally { restoreControls(); }
+    }
+    el("reply-form").addEventListener("submit", event => {
+      event.preventDefault();
+      sendReply(el("reply").value.trim());
+    });
     loadOptions();
   </script>
 </body>
