@@ -1,130 +1,74 @@
 # Voice Ordering
 
-## Download datasets
+## Setup and datasets
 
 ```bash
+python -m pip install -r requirements.txt
 python -m voice_ordering download
 python -m voice_ordering prepare
 python -m voice_ordering verify-data
 ```
 
-The 111 audio evaluation clips come from [DoorDash Audio Benchmarks](https://huggingface.co/datasets/doordash/doordash-audio-benchmarks) (77 clips from shard 5) and [ai-coustics Drive-Thru](https://huggingface.co/datasets/ai-coustics/aic_drive_thru_intercom_en) (34 clips). Each command extracts audio and writes a manifest with the reference transcripts.
+Download [DoorDash Audio Benchmarks](https://huggingface.co/datasets/doordash/doordash-audio-benchmarks) and prepare the audio splits once:
 
 ```bash
-python -m voice_ordering download-audio --source doordash --shard 5
-python -m voice_ordering download-audio --source intercom
+python -c 'from voice_ordering.audio_data import download_audio; [download_audio(shard=i) for i in range(6)]'
+python -m voice_ordering prepare-audio-splits
 ```
 
-Prepare the benchmark with the original training and validation manifests if you have them locally.
+Audio manifests are in `data/processed/restaurant_audio/`: 292 training, 70 validation, and 69 reserved test clips. Use validation while making changes; reserve `test.jsonl` for the final evaluation. Keep the existing split folder. Follow the source [license](https://huggingface.co/datasets/doordash/doordash-audio-benchmarks/blob/main/LICENSE).
+
+## Train
+
+Both text models use the shared text training and validation files. `--augment` adds training-only fillers and style contrasts.
 
 ```bash
-python -m voice_ordering prepare-audio-tests \
-  --manifests data/raw/doordash/shard-5/manifest.jsonl data/raw/aic_drive_thru/manifest.jsonl \
-  --exclude artifacts/whisper_v3/data/train.jsonl data/processed/audio_v2/validation.jsonl
+python -m voice_ordering train --augment --output artifacts/crf_next
+python -m voice_ordering train-bert --augment --epochs 3 --batch-size 8 --fp16 --output artifacts/bert
 ```
 
-On a fresh checkout, use the downloaded manifests from DoorDash shards 0–4 as the exclusion list. Both preparation commands write `data/processed/food_audio_test.jsonl`.
-
-```bash
-for shard in 0 1 2 3 4; do
-  python -m voice_ordering download-audio --source doordash --shard "$shard"
-done
-
-python -m voice_ordering prepare-audio-tests \
-  --manifests data/raw/doordash/shard-5/manifest.jsonl data/raw/aic_drive_thru/manifest.jsonl \
-  --exclude data/raw/doordash/manifest.jsonl data/raw/doordash/shard-{1,2,3,4}/manifest.jsonl
-```
+The BERT command requires CUDA. It saves weights and tokenizer files in `artifacts/bert/model/` and validation metrics in `artifacts/bert/metrics.json`.
 
 ## Test
 
+Run the unit tests and evaluate either text model:
+
 ```bash
-python -m unittest discover -s tests -v
-python -m voice_ordering evaluate --model artifacts/crf_v4/model.crfsuite --output artifacts/crf_v4/validation_check.json
-python -m voice_ordering evaluate-orders --model artifacts/crf_v4/model.crfsuite --menu menus/demo.json --output artifacts/crf_v4/order_check.json
+python -m unittest discover -s tests -q
+python -m voice_ordering evaluate --backend crf --model artifacts/crf_next/model.crfsuite --output artifacts/crf_next/text_validation.json
+python -m voice_ordering evaluate --backend bert --model artifacts/bert/model --output artifacts/bert/text_validation.json
 ```
 
-BERT validation using your teammate's saved predictions:
+For fish with pip-installed NVIDIA libraries, set the library path before Whisper GPU inference:
 
-```bash
-python -m voice_ordering evaluate \
-  --predictions artifacts/bert/validation_predictions.jsonl \
-  --output artifacts/bert/metrics.json
+```fish
+set -l cuda_libs (python -c 'import sysconfig; from pathlib import Path; print(":".join(str(p) for p in Path(sysconfig.get_path("purelib")).glob("nvidia/*/lib")))')
+set -gx LD_LIBRARY_PATH $cuda_libs $LD_LIBRARY_PATH
+python -c 'import ctypes; ctypes.CDLL("libcublas.so.12"); ctypes.CDLL("libcudnn.so.9"); print("CUDA libraries found")'
 ```
 
-Try text orders and missing-field questions:
+Run Whisper once on audio validation:
 
 ```bash
-python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/pizza.json --text "one pizza"
-python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/burgers.json --text "one burger uh no make it two burgers and a large fry"
-python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/mcdonalds.json --text "one Big Mac and large fries"
-python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/sandwiches.json --text "one reuben sandwich"
-python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite --menu menus/burgers.json --text "one burger without truffle aioli, to go"
+python -m voice_ordering evaluate-audio --manifest data/processed/restaurant_audio/validation.jsonl --backend crf --model artifacts/crf_next/model.crfsuite --whisper-model large-v3-turbo --device cuda --compute-type int8_float16 --no-vad --output artifacts/pipeline_validation/whisper.json
 ```
 
-Test follow-up replies, corrections and payment remarks in one session:
+Compare CRF and BERT using exactly the same saved Whisper transcripts. These commands also parse the human reference text to show errors that remain without ASR:
 
 ```bash
-for text in "start over" "one pizza" "large" "make it two" "I'll pay by card"; do
-  python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite \
-    --menu menus/pizza.json --session artifacts/demo_session.json --text "$text"
-done
+python -m voice_ordering evaluate-audio --manifest data/processed/restaurant_audio/validation.jsonl --backend crf --model artifacts/crf_next/model.crfsuite --transcripts artifacts/pipeline_validation/whisper.json --output artifacts/pipeline_validation/crf.json
+python -m voice_ordering evaluate-audio --manifest data/processed/restaurant_audio/validation.jsonl --backend bert --model artifacts/bert/model --transcripts artifacts/pipeline_validation/whisper.json --output artifacts/pipeline_validation/bert.json
 ```
 
-Test a reply that names the item it applies to:
+If `artifacts/whisper_new_split/validation_turbo.json` already exists, use it as `--transcripts` for both commands to reuse the completed Whisper run. Replay reports measure parsing time only. Handled turns include specific clarification questions; they do not measure verified final-cart accuracy.
+
+To test menu context in Whisper, add `--menu-prompt` to the audio validation command and save to a new output, such as `artifacts/pipeline_validation/crf_menu_prompt.json`. Use that same report as `--transcripts` for BERT. Compare WER and handled turns with the previous run before choosing this mode.
+
+Add `--compact-menu-hints` to compare distinct-dish vocabulary against the existing menu prompt; save to a separate report and replay its transcripts with both parsers.
+
+To compare the full Whisper model on validation:
 
 ```bash
-for text in "start over" "one pizza and fries" "large for the fries" "small for the pizza"; do
-  python -m voice_ordering order --model artifacts/crf_v4/model.crfsuite \
-    --menu menus/demo.json --session artifacts/demo_session.json --text "$text"
-done
-```
-
-Test the audio pipeline on the same prepared benchmark:
-
-```bash
-export LD_LIBRARY_PATH="$(python -c 'import sysconfig; from pathlib import Path; print(":".join(str(p) for p in Path(sysconfig.get_path("purelib")).glob("nvidia/*/lib")))')${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-python -m voice_ordering evaluate-audio \
-  --manifest data/processed/food_audio_test.jsonl \
-  --model artifacts/crf_v4/model.crfsuite \
-  --whisper-model large-v3-turbo --device cuda --compute-type int8_float16 --no-vad \
-  --output artifacts/audio/pipeline_food_latest.json
-```
-
-To run the same audio test with BERT, use `--backend bert` and set `--model` to your saved BERT checkpoint directory. Use a separate `--output` file to compare the two runs.
-
-Retest parsing with saved transcripts, without rerunning Whisper:
-
-```bash
-python -m voice_ordering evaluate-audio \
-  --manifest data/processed/food_audio_test.jsonl --model artifacts/crf_v4/model.crfsuite \
-  --transcripts artifacts/audio/pipeline_food_latest.json --output artifacts/audio/parser_replay.json
-```
-
-Test a recording:
-
-```bash
-python -m voice_ordering order --menu menus/pizza.json --model artifacts/crf_v4/model.crfsuite \
-  --audio order.wav --whisper-model large-v3-turbo --device cuda --compute-type int8_float16 --no-vad
-```
-
-## Local voice demo
-
-Run the demo from the project root with a trained BERT checkpoint in
-`artifacts/bert/model`. In the BERT virtual environment, install the speech
-runtime and start the local server.
-
-```bash
-python -m pip install faster-whisper==1.2.1 av==16.1.0
-python -m voice_ordering.web_demo
-```
-
-Open [Voice Order](http://127.0.0.1:8765/), select a menu and BERT or CRF,
-then allow microphone access and record a short order. The McDonald's sample
-menu supports "One Big Mac without pickles and two large fries." Add a menu
-JSON file to `menus/` and restart the server to include it in the list. Use
-`--menu` to select the initial menu.
-
-
-```bash
-python -m voice_ordering train --augment --output artifacts/crf_v4
+python -m voice_ordering evaluate-audio --manifest data/processed/restaurant_audio/validation.jsonl --backend crf --model artifacts/crf_next/model.crfsuite --whisper-model large-v3 --device cuda --compute-type int8_float16 --no-vad --menu-prompt --beam-size 5 --output artifacts/pipeline_validation/crf_large_v3.json
+python -m voice_ordering evaluate-audio --manifest data/processed/restaurant_audio/validation.jsonl --backend bert --model artifacts/bert/model --transcripts artifacts/pipeline_validation/crf_large_v3.json --output artifacts/pipeline_validation/bert_large_v3.json
 ```

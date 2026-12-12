@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -62,8 +63,11 @@ class BERTTests(unittest.TestCase):
                 {"id": "val-2", "tokens": ["fries"], "tags": ["B-ITEM"]},
             ])
             output = root / "output"
-            report = train(train_path, dev_path, output, checkpoint, 1, 2, 2e-5, 42, cpu=True)
+            report = train(train_path, dev_path, output, checkpoint, 1, 2, 2e-5, 42, cpu=True, augment=True)
             self.assertEqual(report["examples"], 2)
+            metadata = json.loads((output / "metadata.json").read_text())
+            self.assertEqual(metadata["augmentation_seed"], 42)
+            self.assertEqual(metadata["train_examples"], 1)
             tagger = BERTTagger(output / "model")
             guesses = tagger.tag_batch([["two", "fries"], [], ["fries"]])
             records = read_jsonl(output / "validation_predictions.jsonl")
