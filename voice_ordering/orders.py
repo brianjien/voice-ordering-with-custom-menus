@@ -2,7 +2,7 @@
 
 import re
 
-from .menu import Menu, NOT_MENTIONED
+from .menu import Menu, NOT_MENTIONED, phrase_key
 from .conversation import prepare_turn
 from .schema import LABELS
 from .text import entities, normalize, tokenize
@@ -34,6 +34,8 @@ FILLER = set("i i'd i'll would like want need please can could you get give me h
 FILLER.update("may will we we're we'll gonna sir hi hello alright howdy there those".split())
 FILLER.update({"let", "let's", "lets", "just", "gotta", "yes", "well", "oh"})
 DIMENSIONS = {"SIZE": "sizes", "STYLE": "styles", "CONTAINER": "containers", "VOLUME": "volumes", "TOPPING": "customizations"}
+NAMED_SIZE = (r"(?:size )?(?P<size>extra large|small|medium|large) (?:for|of) (?:the |my )?"
+              r"(?P<item>[\w'-]+(?: [\w'-]+)*?)(?: please)?[ .!?]*")
 REPAIRS = {
     "reset": ("start over", "start again", "restart the order", "redo the order", "forget everything", "cancel everything", "cancel the order"),
     "undo": ("scratch that", "forget that", "never mind", "nevermind"),
@@ -85,6 +87,20 @@ def revise_details(tokens, tags, anchor, fragment, fragment_tags, first, replace
     incoming = [span(fragment, field, begin, end) for field, begin, end in entities(fragment_tags)]
     old = details(tokens, labeled, 0, len(tokens), anchor, item)
     changes = details(fragment, incoming, 0, len(fragment), first or {"start": -1, "end": -1}, item)
+    for group in item.get("option_groups", []):
+        field = "OPTION:" + group["id"]
+        before = [entry for entry in old if entry["field"] == field]
+        after = [entry for entry in changes if entry["field"] == field]
+        if group.get("multi_select") or len(before) != 1 or len(after) != 1:
+            continue
+        prior, new = before[0], after[0]
+        outside = fragment[:new["start"]] + fragment[new["end"]:]
+        if any(word.lower() != "please" and any(c.isalnum() for c in word) for word in outside):
+            continue
+        if context(tokens, 0, prior["start"], [])[0]:
+            continue
+        return (tokens[:prior["start"]] + fragment[new["start"]:new["end"]] + tokens[prior["end"]:],
+                tags[:prior["start"]] + fragment_tags[new["start"]:new["end"]] + tags[prior["end"]:], [])
     toppings = [entry for entry in old if entry["field"].removeprefix("NOT_") == "TOPPING"]
     problems = []
     if any(entry["field"].removeprefix("NOT_") == "MODIFIER" for entry in changes) and not any(entry["field"].removeprefix("NOT_") == "TOPPING" for entry in changes):
@@ -324,7 +340,7 @@ def vague_count_positions(tokens, start, end):
 
 def anchors(tokens, labeled, menu):
     """Find known and unresolved items."""
-    found = Menu.matches(tokens, menu.items)
+    found = menu.match_items(tokens)
     descriptors = [option for item in menu.items for dimension in DIMENSIONS.values() for option in item[dimension]]
     descriptors += [choice for item in menu.items for group in item["option_groups"] for choice in group["choices"]]
     descriptors += [{"id": item["id"], "name": match[1]} for item in menu.items if (match := re.search(r"\(([^()]+)\)$", item["name"]))]
@@ -390,6 +406,38 @@ def merge_restatement(tokens, tags, menu):
         discard.update(range(first["start"], second["start"]))
     return ([word for i, word in enumerate(tokens) if i not in discard],
             [tag for i, tag in enumerate(tags) if i not in discard])
+
+
+def bind_named_size(tokens, tags, menu):
+    """Attach a trailing size reply to the dish it names."""
+    spoken = " ".join(map(normalize, tokens))
+    match = re.search(r" (?:[.,;!?]|and) " + NAMED_SIZE + "$", spoken)
+    if not match:
+        return tokens, tags
+    cut = len(spoken[:match.start()].split())
+    target = phrase_key(match["item"])
+    labeled = [span(tokens, field, start, end) for field, start, end in entities(tags[:cut])]
+    items = anchors(tokens[:cut], labeled, menu)
+    matches = []
+    for anchor, (left, right) in zip(items, windows(tokens[:cut], items, labeled)):
+        names = [" ".join(tokens[anchor["start"]:anchor["end"]])]
+        names.extend(item["name"].split(" (")[0] for item in anchor["options"])
+        if target and any(phrase_key(name)[-len(target):] == target for name in names):
+            matches.append((anchor, left, right))
+    if len(matches) != 1:
+        return tokens, tags
+    anchor, left, right = matches[0]
+    if any(normalize(word) in {"small", "medium", "large"} for word in tokens[left:right]):
+        return tokens, tags
+    size = match["size"]
+    supported = any(Menu.resolve(size, item["sizes"]) or item["name"].lower().endswith(f"({size})")
+                    for item in anchor["options"])
+    if not supported:
+        return tokens, tags
+    at = anchor["start"]
+    words = tokenize(size)
+    size_tags = ["B-SIZE"] + ["I-SIZE"] * (len(words) - 1)
+    return tokens[:at] + words + tokens[at:cut], tags[:at] + size_tags + tags[at:cut]
 
 
 def resolve_named_restatement(tokens, tags, menu):
@@ -549,6 +597,28 @@ def food_notes(tokens, menu, items, windows_, issues, serving):
     return notes
 
 
+def item_confirmation(tokens, menu):
+    """Suggest a name for a short, otherwise unresolved item request."""
+    spoken = " ".join(map(normalize, tokens)).strip(" ,.!?")
+    match = re.fullmatch(
+        r"(?:(?:okay|ok|alright|yeah)\b[ ,]*)?(?:(?:(?:can|could|may) (?:i|we)(?: please)? "
+        r"(?:get|have)|let me get|i(?:'d like| want| would like)) )?"
+        r"(?:(?P<count>a|an|one|two|three|four|five|six|seven|eight|nine|ten|[1-9]\d*) )?"
+        r"(?:(?P<restart>[\w]+) , (?=(?P=restart)\b))?(?P<dish>[\w]+(?: [\w]+){0,4}?)(?: please)?", spoken)
+    if not match:
+        return None
+    words = set(match["dish"].split())
+    if words & (FILLER | COUNT_WORDS | NEGATIVE | {"allergic", "allergy", "free", "vegan", "vegetarian",
+                                                  "decaf", "small", "large", "medium", "extra", "light",
+                                                  "mild", "spicy", "gluten", "dairy", "nut", "nuts"}):
+        return None
+    name = menu.confirmation_name(match["dish"])
+    if name is None:
+        return None
+    return {"line": None, "field": "confirm_item", "question": f"Did you mean {name}?",
+            "choices": ["yes", "no"], "confirmed_text": " ".join(filter(None, (match["count"], name)))}
+
+
 def structure_order(tokens, tags, menu, tagger=None):
     """Group labels and validate menu choices."""
     if len(tokens) != len(tags) or any(tag not in LABELS for tag in tags):
@@ -562,6 +632,7 @@ def structure_order(tokens, tags, menu, tagger=None):
                 "order_text": "", "item_spans": [], "notes": [], **dialogue}
     tokens, tags = resolve_named_restatement(tokens, tags, menu)
     tokens, tags, problems = repair_utterance(tokens, tags, menu)
+    tokens, tags = bind_named_size(tokens, tags, menu)
     tokens, tags = merge_restatement(tokens, tags, menu)
     spoken = " ".join(map(normalize, tokens))
     trailing_start = len(tokens)
@@ -856,6 +927,11 @@ def structure_order(tokens, tags, menu, tagger=None):
             questions.append({"line": None, "field": "context", "choices": [], "question": "Which item is this for?"})
     if issues and not questions:
         questions.append({"line": None, "field": "repeat", "choices": [], "question": "Could you repeat the item or change you wanted?"})
+    if (len(lines) <= 1 and not any(line["menu_item_id"] for line in lines) and not dialogue["menu_questions"]
+            and issues and all(entry["code"] in {"no_items_recognized", "unknown_item", "unrecognized_text"} for entry in issues)):
+        confirmation = item_confirmation(tokens, menu)
+        if confirmation:
+            questions = [confirmation]
     return {"menu_id": menu.id, "lines": lines, "needs_clarification": bool(issues), "issues": issues,
             "clarifications": questions, "status": status,
             "order_text": " ".join(tokens), "item_spans": [[item["start"], item["end"]] for item in items],

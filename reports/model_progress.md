@@ -185,6 +185,33 @@ Eleven clips meet the handled-turn criteria only when the parser receives the re
 
 Start with a small annotated set of complete conversations and run the current pipeline on both the reference and Whisper transcripts. That comparison can show whether to prioritize food-name recognition, CRF labels or how the cart changes across replies.
 
+**Menu names and spoken confirmations (2026-12-11).** The parser recognizes menu-specific alternate names, including “quattro formaggi” for Four-Cheese Pizza, and spoken numbers in product names. A customer can now say “I'd like to customize that with sour cream” after naming an item in the same turn. For a short unresolved request with one close menu name, the session asks for confirmation. A “yes” preserves the requested count and prompts for any remaining required choices. A “no” asks for the intended item.
+
+| Same 111 development clips and scoring rule | Previous | Updated |
+| --- | ---: | ---: |
+| Whisper transcript, ready or specifically clarified | 44/111 (39.64%) | 47/111 (42.34%) |
+| Reference transcript, ready or specifically clarified | 54/111 (48.65%) | 58/111 (52.25%) |
+| Whisper transcript, parser marked the order ready | 4/111 | 6/111 |
+
+Both newly ready Whisper turns name a dish. One orders dal makhani after “wonderful.” The other orders a cheese quesadilla and requests sour cream. The third gain identifies “Bianca Pizza” as White Pizza and asks for crust. That clip also says “change,” so a reviewer would need the preceding cart to verify the intended edit. Every previously handled turn still meets the same rule. These results use saved Whisper large-v3-turbo transcripts (17.54% WER) and the same CRF v4 weights. Final-cart accuracy still requires reviewed conversations.
+
+Three additional Whisper turns received a yes/no question about Chicken Tikka Masala, Penne Marinara or Dal Makhani. Each stayed outside the handled count. In a separate session check, a simulated “yes” led to the appropriate open menu choice on all three. The 51 curated text examples retained their expected parses, and all 28 tests passed.
+
+For the next model comparison, group new labeled examples by conversation. Train the CRF on the training conversations where a human has marked the spoken item, quantity, size and modifiers. For the same held-out conversations, try a one-example GPT fallback only on turns the parser leaves unresolved. Give it the current menu, prior cart and latest request, then validate proposed item IDs and required choices before applying an edit. Compare exact final carts, incorrect cart edits and clarification turns against the current parser. This tests whether the extra model resolves more orders than it changes incorrectly.
+
+**Menu options and follow-up edits (2026-12-11).** On the same 111 development recordings, the updated parser handled three more Whisper turns. The replay used the same CRF v4 weights, frozen large-v3-turbo transcripts, restaurant menus and scoring rule. Every previously handled turn still met that rule on both transcript inputs.
+
+| Input | Previously handled | Now handled | Ready orders now |
+| --- | ---: | ---: | ---: |
+| Whisper transcripts | 47/111 (42.34%) | 50/111 (45.05%) | 8 |
+| Reference transcripts | 58/111 (52.25%) | 61/111 (54.95%) | 8 |
+
+Two customers said “toast with berries.” Each menu offered one matching toast and listed Fresh Berries as a topping. The parser now returns French Toast with that topping in both cases. It checks for competing dishes and competing berry choices. In the third Whisper gain, a customer requested “some french fries” and then discussed payment. The parser now asks for the quantity and size without prompting for another item.
+
+The parser also applies “size small of the burger” to the burger in an order that includes salmon nigiri. This recovered one reference-transcript turn. Whisper rendered that phrase as “size mother burger,” which still needs clarification. A separate two-turn replay used the source reference transcripts for DoorDash task `orderup-0229`. After “Toast with berries” and “Powdered sugar,” the cart contained one French Toast with Powdered Sugar, matching the topping for that line in the source's final cart. This follow-up check sits outside the 111-turn score.
+
+The Whisper result comprises 8 ready turns and 42 specific clarification turns. The 80% goal measures correct completed carts and still needs a full-conversation evaluation. All 51 curated text parses retained their expected outcomes.
+
 ## Devices and completed fine-tuning
 
 The historical audio runs above used CPU int8. The local NVIDIA RTX 3050 Ti has 4 GB VRAM and is accessible from the terminal; --device cuda requires GPU and fails if unavailable. The current CRFsuite implementation remains CPU-only.

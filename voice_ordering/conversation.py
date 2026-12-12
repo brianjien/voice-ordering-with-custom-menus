@@ -53,6 +53,12 @@ def prepare_turn(tokens, tags, menu):
     for pattern in POLITE:
         for match in re.finditer(r"\b(?:" + pattern + r")\b", text):
             discard(match.start(), match.end(), "social")
+    if len(offsets) > 1 and rows[0][1] in {"great", "perfect", "wonderful"} and rows[1][0] in protected:
+        discard(*offsets[0][:2], "social")
+    for match in re.finditer(r"\b(?:customize|option) (?:that|it) (?=with\b)", text):
+        if any(index in protected and finish <= match.start() for _, finish, index in offsets):
+            discard(match.start(), match.end() - 1, "customization_lead_in")
+    payment_context = set()
     for pattern in CONTEXT:
         for match in re.finditer(r"\b(?:" + pattern + r")\b", text):
             stop = match.end()
@@ -72,10 +78,19 @@ def prepare_turn(tokens, tags, menu):
                     break
                 stop = next(finish for start, finish, original in offsets if original == index)
             discard(begin_context, stop, "payment_or_context")
+            if first in removed and re.search(r"\b(?:pay|cash|wallet|card|coins?)\b", text[match.start():stop]):
+                payment_context.add(first)
     for start in [0, *(i + 1 for i, word in enumerate(tokens) if word in {".", "?", "!", ";"})]:
         end = next((i for i in range(start, len(tokens)) if tokens[i] in {".", "?", "!", ";"}), len(tokens))
         clause = " ".join(normalize(word) for word in tokens[start:end])
         lead = re.sub(r"^(?:(?:um|uh|yes|yeah|okay|well|oh|so)\s*[, ]\s*)*", "", clause).strip(" ,")
+        if payment_context.intersection(range(start, end)):
+            remaining = [i for i in range(start, end) if i not in removed and any(c.isalnum() for c in tokens[i])]
+            if remaining and not protected.intersection(remaining) and all(
+                normalize(tokens[i]) in {"or", "and", "alright", "okay", "then", "so"} for i in remaining
+            ):
+                removed.update(remaining)
+                ignored.append({"text": " ".join(tokens[i] for i in remaining), "reason": "payment_lead_in"})
         historical = re.match(r"(?:i|we|they|my (?:friend|family|wife|husband|kids)) (?:ate|had|ordered)\b", lead)
         if historical and re.search(r"\b(?:yesterday|last night|last week|earlier)\b", lead) and not re.search(r"allerg|intoler|reaction|gluten|celiac|coeliac|cannot|can't|without|\bno\b", lead):
             request = re.search(REQUEST, clause)
@@ -148,7 +163,7 @@ class OrderSession:
 
     def process(self, text, tagger):
         """Apply a turn while keeping context-only remarks out of the cart."""
-        from .orders import FILLER, REPAIRS, SERVING_NOTES, context, quantity, structure_order
+        from .orders import FILLER, NAMED_SIZE, REPAIRS, SERVING_NOTES, bind_named_size, context, quantity, structure_order
 
         def parse(value):
             words = tokenize(value)
@@ -161,6 +176,20 @@ class OrderSession:
             self.offered_items = []
             return {"menu_id": self.menu.id, "lines": [], "issues": [], "clarifications": [],
                     "needs_clarification": False, "intent": "cancel", "status": "cancelled", "notes": []}
+        if previous and len(previous["clarifications"]) == 1 and previous["clarifications"][0]["field"] == "confirm_item":
+            reply = " ".join(normalize(word) for word in tokenize(text) if any(c.isalnum() for c in word))
+            if reply in {"yes", "yes please", "yeah", "yep", "correct", "that is correct"}:
+                result = parse(previous["clarifications"][0]["confirmed_text"])
+                self.utterance = result["order_text"]
+                return {**result, "turn_intent": "clarification_reply"}
+            if reply in {"no", "nope", "no thanks", "no thank you"}:
+                self.utterance = ""
+                self.offered_items = []
+                return {**turn, "lines": [], "notes": [], "item_spans": [], "order_text": "",
+                        "intent": "clarification_reply", "status": "needs_context",
+                        "needs_clarification": True, "issues": [{"code": "item_rejected"}],
+                        "clarifications": [{"line": None, "field": "item", "choices": [],
+                                            "question": "Which item would you like instead?"}]}
         if previous and previous["lines"] and Menu.resolve(text, SERVING_NOTES):
             result = parse(self.utterance + " . " + text)
             self.utterance = result["order_text"]
@@ -186,7 +215,15 @@ class OrderSession:
         self.offered_items = list(dict.fromkeys(key for reply in turn["responses"] for key in reply["item_ids"]
                                                 if self.menu.by_id[key].get("available", True)))
 
-        if previous and previous["clarifications"]:
+        size_reply = re.fullmatch(NAMED_SIZE, normalize(text).strip())
+        if previous and size_reply:
+            words = tokenize(self.utterance + " . " + text)
+            bound, _ = bind_named_size(words, tagger.tag(words), self.menu)
+            if bound != words:
+                result = parse(" ".join(bound))
+                self.utterance = result["order_text"]
+                return {**result, "turn_intent": "clarification_reply"}
+        if previous and (previous["clarifications"] or size_reply):
             named = re.fullmatch(r"(.+?)\s+for (?:the |my )?(.+?)[.!?]*", text.strip(), re.IGNORECASE)
             if named and not re.search(REQUEST, normalize(named[1])) and not Menu.matches(tokenize(named[1]), self.menu.items):
                 candidates = {item["id"] for item in Menu.resolve(named[2], self.menu.items)}
@@ -195,6 +232,12 @@ class OrderSession:
                     item = self.menu.by_id[targets[0]["menu_item_id"]]
                     text = f"change {item['name']} to {named[1]}"
                     turn = parse(text)
+                    size_reply = None
+        if previous and size_reply:
+            return {**previous, "status": "needs_context", "needs_clarification": True,
+                    "turn_intent": "clarification_reply", "reply_unresolved": text,
+                    "clarifications": [{"line": None, "field": "item", "choices": [],
+                                        "question": f"Which order line should be {size_reply['size']}?"}]}
         additive = re.match(r"(?:and|add|also|another|plus)\b", normalize(text))
         reply_words = tokenize(text)
 

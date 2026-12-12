@@ -2191,5 +2191,154 @@
     },
     "zero_word_error_clips_outside_handled_category": 10,
     "complete_order_accuracy": null
+  },
+  "menu_confirmation_replay": {
+    "examples": 111,
+    "word_error_rate": 0.1753774680603949,
+    "turn_handling": {
+      "whisper": {
+        "outcomes": {
+          "other_unresolved": 45,
+          "repeat_requested": 18,
+          "specific_clarification": 41,
+          "ready_order": 6,
+          "non_order": 1
+        },
+        "handled_turns": 47,
+        "handled_turn_rate": 0.42342342342342343
+      },
+      "reference": {
+        "outcomes": {
+          "other_unresolved": 37,
+          "repeat_requested": 16,
+          "specific_clarification": 52,
+          "ready_order": 6
+        },
+        "handled_turns": 58,
+        "handled_turn_rate": 0.5225225225225225
+      },
+      "paired_counts": {
+        "neither_handled": 52,
+        "both_handled": 46,
+        "reference_only_handled": 12,
+        "whisper_only_handled": 1
+      },
+      "definition": "Ready orders and specific questions covering every missing field count as handled. Generic repeat requests and non-order turns are shown separately. All selected clips stay in the denominator. Human-reviewed actions and final carts are needed to measure correctness."
+    },
+    "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+    "transcript_evidence": {
+      "path": "artifacts/audio/food_metadata_turbo.json",
+      "sha256": "1d71f2098761eca398ca5ceef5422472c43933f949d208beb5a6d294b4a0e868"
+    },
+    "source_sha256": {
+      "speech.py": "0facd954b3d3c7588ca599ba0b916e08160006c3c031c8ac0dd90ded553ff698",
+      "orders.py": "118af711f0467d67e8109f190021b5a17baf16b0670cc45e324ff3f5b27e9f0c",
+      "menu.py": "d1577917bfd934ec49d3e9e3102b36723124f289b74ae1f05c48feb3044ae4b3",
+      "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+      "__main__.py": "4f711683b65b6574678bf713549b90086bf31cee7dbdbbf37e772d8b45271271",
+      "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38",
+      "conversation.py": "c6d2bfa9d9999fbcfbc5ef6597381c101e8781bf3600d4ad04d4a216e622b0f8"
+    },
+    "order_accuracy": null,
+    "evidence": {
+      "path": "artifacts/audio/menu_confirmation.json",
+      "sha256": "9afa926bc7d8a0581f74283463cb08ab48dc65d1738fe30d65bf1601668028a3"
+    },
+    "paired_changes": {
+      "whisper": {
+        "newly_handled": 3,
+        "previously_handled_now_unresolved": 0
+      },
+      "reference": {
+        "newly_handled": 4,
+        "previously_handled_now_unresolved": 0
+      }
+    },
+    "whisper_item_confirmation_questions": 3,
+    "scope": "Parser replay on the same development clips. Simulated confirmation replies excluded from scoring."
+  },
+  "scoped_menu_options_replay": {
+    "examples": 111,
+    "word_error_rate": 0.1753774680603949,
+    "turn_handling": {
+      "whisper": {
+        "outcomes": {
+          "other_unresolved": 42,
+          "repeat_requested": 18,
+          "specific_clarification": 42,
+          "ready_order": 8,
+          "non_order": 1
+        },
+        "handled_turns": 50,
+        "handled_turn_rate": 0.45045045045045046
+      },
+      "reference": {
+        "outcomes": {
+          "other_unresolved": 34,
+          "repeat_requested": 16,
+          "specific_clarification": 53,
+          "ready_order": 8
+        },
+        "handled_turns": 61,
+        "handled_turn_rate": 0.5495495495495496
+      },
+      "paired_counts": {
+        "neither_handled": 48,
+        "both_handled": 48,
+        "reference_only_handled": 13,
+        "whisper_only_handled": 2
+      },
+      "definition": "Ready orders and specific questions covering every missing field count as handled. Generic repeat requests and non-order turns are shown separately. All selected clips stay in the denominator. Human-reviewed actions and final carts are needed to measure correctness."
+    },
+    "manifest_sha256": "e2143b56964de17208c528dba9ce8103d0ba8792ec59cdde6805f60bae5292cd",
+    "transcript_evidence": {
+      "path": "artifacts/audio/food_metadata_turbo.json",
+      "sha256": "1d71f2098761eca398ca5ceef5422472c43933f949d208beb5a6d294b4a0e868"
+    },
+    "source_sha256": {
+      "speech.py": "0facd954b3d3c7588ca599ba0b916e08160006c3c031c8ac0dd90ded553ff698",
+      "orders.py": "d809ace5c8700a922bb7ec890b485e307ef3643943aa0f6b1f2c796b68612dac",
+      "menu.py": "322481a8b2edceda17ef2790f14134007f9fd9f6566dfcb5b32485aa30a2e626",
+      "crf.py": "88ce6eb215413b089912d922d6b75c812cfcdf5ac02dcecc9d23fdb320490ac7",
+      "__main__.py": "4f711683b65b6574678bf713549b90086bf31cee7dbdbbf37e772d8b45271271",
+      "audio_sets.py": "19a99dd7b48fa88aa694ed8625792918b48614f82c4570fceb3bf71945ed1d38",
+      "conversation.py": "cc29b7d993c8b9642c9e1729dcf0ddac01a066f319ee43d4920b82efb8a67dfa"
+    },
+    "order_accuracy": null,
+    "evidence": {
+      "path": "artifacts/audio/scoped_menu_options.json",
+      "sha256": "86f7aedc8fa2fc69420c5318a855e99278b62438ab986fb8330a8441524eba89"
+    },
+    "paired_changes": {
+      "whisper": {
+        "newly_handled": [
+          "orderup-0225__g2_s1_i1_main",
+          "orderup-0229__g0_s1_i0_main",
+          "aic_dfac9722"
+        ],
+        "lost": []
+      },
+      "reference": {
+        "newly_handled": [
+          "orderup-0225__g2_s1_i1_main",
+          "orderup-0229__g0_s1_i0_main",
+          "orderup-0243__g2_s3_i0_main"
+        ],
+        "lost": []
+      }
+    },
+    "followup_check": {
+      "task": "orderup-0229",
+      "clips": [
+        "g0_s1_i0_main",
+        "g0_s1_i0_opt1_corr"
+      ],
+      "input": "Source reference transcripts replayed in one CRF v4 session",
+      "item_id": "french-toast",
+      "topping_after_each_turn": [
+        "fresh_berries",
+        "powdered_sugar"
+      ]
+    }
   }
 }

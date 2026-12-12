@@ -9,21 +9,31 @@ from pathlib import Path
 from .text import stem, tokenize
 
 NOT_MENTIONED = "not mentioned"
-FOOD_ALIASES = {
+MENU_WORDS = {word: str(n) for n, word in enumerate("one two three four five six seven eight nine ten".split(), 1)}
+MENU_WORDS.update({"&": "and", "barbecue": "bbq", "barbeque": "bbq"})
+
+
+def phrase_key(text):
+    """Normalize a menu phrase."""
+    text = "".join(char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char))
+    return tuple(MENU_WORDS.get(word.lower(), stem(word)) for word in tokenize(text)
+                 if word == "&" or any(char.isalnum() for char in word))
+
+
+FOOD_ALIASES = {phrase_key(name): aliases for name, aliases in {
     "fish sandwich": ["fish filet sandwich", "fish fillet sandwich"],
     "buttermilk pancakes": ["stack of pancakes", "pancake stack"],
     "crunchwrap supreme": ["crunch wrap supreme"],
     "espresso": ["expresso"],
     "iced caramel macchiato": ["ice caramel macchiato"],
     "kids meal": ["kid's meal", "kid meal"],
-}
-
-
-def phrase_key(text):
-    """Normalize a menu phrase."""
-    text = "".join(char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char))
-    return tuple("and" if word == "&" else "bbq" if word.lower() in {"barbecue", "barbeque"} else stem(word) for word in tokenize(text)
-                 if word == "&" or any(char.isalnum() for char in word))
+    "white pizza": ["pizza bianca", "bianca pizza"],
+    "four cheese pizza": ["quattro formaggi", "pizza quattro formaggi"],
+    "penne marinara": ["red sauce penne"],
+    "grilled cheese": ["toasted cheese sandwich"],
+    "spaghetti & meatballs": ["spaghetti with meatballs"],
+    "bagel with lox": ["lox bagel"],
+}.items()}
 
 
 def short_aliases(entry):
@@ -110,6 +120,14 @@ class Menu:
                 for choice in group["choices"]:
                     if choice["name"].lower().startswith("no "):
                         choice["aliases"] = [*choice.get("aliases", []), "without " + choice["name"][3:]]
+            choices = [choice for group in item["option_groups"] for choice in group["choices"]]
+            for choice in choices:
+                prefix, _, name = choice["name"].partition(" ")
+                if prefix.lower() == "fresh" and (short := phrase_key(name)):
+                    competing = [other for other in choices if other is not choice
+                                 and any(alias[-len(short):] == short for alias in self.aliases(other))]
+                    if not competing:
+                        choice["aliases"] = [*choice.get("aliases", []), name]
             if item.get("default_size") is not None and item["default_size"] not in {size["id"] for size in item["sizes"]}:
                 raise ValueError("Default size must be a listed size")
             for option in item["customizations"]:
@@ -137,8 +155,10 @@ class Menu:
             words = base.split()
             if len(words) == 2:
                 names.append(" ".join(reversed(words)) + (f" {match[2]}" if match else ""))
-            if not match:
-                names.extend(FOOD_ALIASES.get(base.lower(), []))
+            for alias in FOOD_ALIASES.get(phrase_key(base), []):
+                names.append(alias)
+                if match:
+                    names.extend((f"{alias} {match[2]}", f"{match[2]} {alias}"))
         return {phrase_key(alias) for alias in names}
 
     @classmethod
@@ -177,6 +197,30 @@ class Menu:
         key = phrase_key(text)
         return list(alias_index(options).get(key, {}).values())
 
+    def match_items(self, tokens):
+        """Resolve a short dish name when its ordered option corroborates it."""
+        found = self.matches(tokens, self.items)
+        for cue in range(1, len(tokens) - 1):
+            if tokens[cue].lower() != "with" or any(m["start"] < cue <= m["end"] for m in found):
+                continue
+            head = phrase_key(tokens[cue - 1])
+            if len(head) != 1:
+                continue
+            if any(word.lower() in {"no", "not", "without", "skip", "hold", "remove", "except", "don't",
+                                    "allergic", "free", "vegan", "vegetarian"} for word in tokens[:cue - 1]):
+                continue
+            candidates = [item for item in self.items if any(alias[-1:] == head for alias in self.aliases(item))]
+            if len(candidates) != 1:
+                continue
+            item = candidates[0]
+            name = phrase_key(item["name"])
+            if len(name) != 2 or name[0] not in {"french", "belgian", "classic", "house"} or name[1:] != head:
+                continue
+            choices = [choice for group in item["option_groups"] for choice in group["choices"]]
+            if any(m["start"] == 0 and len(m["options"]) == 1 for m in self.matches(tokens[cue + 1:], choices)):
+                found.append({"start": cue - 1, "end": cue, "options": [item]})
+        return sorted(found, key=lambda match: match["start"])
+
     def suggestions(self, text):
         """Suggest names without selecting them."""
         words = phrase_key(text)
@@ -194,3 +238,23 @@ class Menu:
             if score >= 0.66:
                 scores.append((score, item["id"]))
         return [identity for _, identity in sorted(scores, key=lambda value: (-value[0], value[1]))[:3]]
+
+    def confirmation_name(self, text):
+        """Find a distinct, similarly spelled menu name for a yes/no question."""
+        spoken = "".join(phrase_key(text))
+        if len(spoken) < 6:
+            return None
+        scores = {}
+        for item in self.items:
+            if not item.get("available", True):
+                continue
+            name = item["name"]
+            base = name.split(" (")[0]
+            for form, answer in [(name, name), (base, base)]:
+                key = "".join(phrase_key(form))
+                if key and key[0] == spoken[0]:
+                    scores[answer] = max(scores.get(answer, 0), SequenceMatcher(None, spoken, key).ratio())
+        ranked = sorted(scores, key=scores.get, reverse=True)
+        if ranked and scores[ranked[0]] >= 0.84 and (len(ranked) == 1 or scores[ranked[0]] - scores[ranked[1]] >= 0.06):
+            return ranked[0]
+        return None
