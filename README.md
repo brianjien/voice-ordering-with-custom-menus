@@ -56,6 +56,52 @@ set -l cuda_libs (python -c 'import sysconfig; from pathlib import Path; print("
 set -gx LD_LIBRARY_PATH $cuda_libs $LD_LIBRARY_PATH
 ```
 
+## GPT-6.2 Sol comparison on the reserved audio test
+
+The GPT-6.2 Sol baseline uses the same menus, 69 clips, and two transcript conditions as the
+recorded CRF and BERT runs. Supply the original `data/processed/restaurant_audio/test.jsonl`,
+its `cohort_menus/` directory, and `artifacts/final_test/crf.json`. The original BERT replay file is
+also supported via `--replay artifacts/final_test/bert.json`. The evaluator checks the manifest,
+replay, and menus against the recorded hashes.
+
+### Existing CRF and BERT figures
+
+![CRF and BERT audio results on validation and the reserved test](docs/figures/audio_validation_test.png)
+
+![CRF and BERT BIO sequence accuracy and entity F1 on text validation](docs/figures/text_validation.png)
+
+GPT-6.2 Sol is scored on the audio transcript task below. The existing text figure reports BIO
+tagging scores for CRF and BERT.
+
+### Run the comparison
+
+Configure `OPENAI_API_KEY` in your shell. The command sends menu and transcript text to the
+Responses API using `gpt-6.2-sol` with reasoning effort set to `low`.
+
+```bash
+python -m voice_ordering.evaluate_llm_reserved --run-api --output artifacts/llm_reserved_api
+```
+
+For a manual run, generate the prompts using:
+
+```bash
+python -m voice_ordering.evaluate_llm_reserved --prepare-only
+```
+
+Use GPT-6.2 Sol in a new conversation for each prompt. Save each JSON response next to its
+numbered prompt using the same filename with a `.json` extension. Add `"model": "gpt-6.2-sol"`
+at the top level of the JSON alongside `"orders"` to record the model you selected. Then score
+the saved responses:
+
+```bash
+python -m voice_ordering.evaluate_llm_reserved
+```
+
+The output directory contains `comparison.md` with all three systems' handled-turn rates and
+`comparison.json` with per-clip outcomes. A turn qualifies when the parser returns a ready
+order or specific questions covering all missing required choices. Verified final-cart accuracy
+requires verified cart labels.
+
 ## Demo
 
 ```bash
