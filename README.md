@@ -58,6 +58,8 @@ set -gx LD_LIBRARY_PATH $cuda_libs $LD_LIBRARY_PATH
 
 ## GPT-6.2 Sol comparison on the reserved audio test
 
+The report contains a teammate-reported exploratory comparison on shared **base.en** transcripts (GPT: 52/69). Its raw responses and replay are not included locally. The commands below default to the frozen **large-v3** replay, so they define a separate run and do not reproduce that base.en figure.
+
 The GPT-6.2 Sol baseline uses the same menus, 69 clips, and two transcript conditions as the
 recorded CRF and BERT runs. Supply the original `data/processed/restaurant_audio/test.jsonl`,
 its `cohort_menus/` directory, and `artifacts/final_test/crf.json`. The original BERT replay file is
@@ -71,7 +73,7 @@ replay, and menus against the recorded hashes.
 ![CRF and BERT BIO sequence accuracy and entity F1 on text validation](docs/figures/text_validation.png)
 
 GPT-6.2 Sol is scored on the audio transcript task below. The existing text figure reports BIO
-tagging scores for CRF and BERT.
+sequence accuracy for CRF and BERT.
 
 ### Run the comparison
 

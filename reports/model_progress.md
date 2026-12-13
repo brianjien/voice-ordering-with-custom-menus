@@ -82,3 +82,19 @@ Each test pipeline produces one ready order and 42 specific clarification turns.
 These main-order clips omit subsequent clarification replies. Required options are missing in 49/69 test clips, so the ready-order count is not a completed-dialogue success rate. The consumed test result is retained; demo-only changes have not been scored as model improvements.
 
 Run evidence: `artifacts/crf_next/metrics.json`, `artifacts/bert/metrics.json`, `artifacts/whisper_new_split/`, and `artifacts/pipeline_validation/`. Fixed test configuration and compact test results: [final_evaluation_config.json](final_evaluation_config.json), [final_test_summary.json](final_test_summary.json).
+
+## Prompted LLM comparison — teammate-reported
+
+**Reason for comparison:** test a general-purpose language model as a structured-order parser alongside the trained taggers.
+
+**Change:** prompt GPT-6.2 Sol with the restaurant menu and transcript to return menu IDs, options, and targeted questions. This is zero-shot prompting, not project-specific fine-tuning or BIO tagging. The repository runner specifies low reasoning effort.
+
+The report describes a later experiment using shared Whisper base.en transcripts on the same 69 previously evaluated clips. Values below are teammate-reported; the raw replay and LLM responses were not available for independent verification.
+
+| Parser | Handled turns | Ready / targeted clarification |
+| --- | ---: | ---: |
+| CRF v4 | 44/69 (63.77%) | Not supplied |
+| BERT | 43/69 (62.32%) | Not supplied |
+| Prompted GPT | 52/69 (75.36%) | 2 / 50 |
+
+GPT has the highest reported structural handling rate within this base.en comparison. Different ASR inputs and CRF replay results make this distinct from the frozen large-v3 pipeline test. The comparison is exploratory and post hoc; it does not establish improved verified cart accuracy or a new independent test result. No LLM BIO score, cost/latency comparison, or gold final-cart accuracy was reported.
