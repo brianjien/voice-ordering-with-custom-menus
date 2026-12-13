@@ -76,7 +76,7 @@ tagging scores for CRF and BERT.
 ### Run the comparison
 
 Configure `OPENAI_API_KEY` in your shell. The command sends menu and transcript text to the
-Responses API using `gpt-6.2-sol`.
+Responses API using `gpt-6.2-sol` with reasoning effort set to `low`.
 
 ```bash
 python -m voice_ordering.evaluate_llm_reserved --run-api --output artifacts/llm_reserved_api

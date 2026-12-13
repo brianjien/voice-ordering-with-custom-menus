@@ -13,6 +13,8 @@ from .speech import compare_turns, turn_outcome
 
 
 MODEL = "gpt-6.2-sol"
+REASONING_EFFORT = "low"
+PUBLIC_MANIFEST_SHA256 = "c8c5c74c79ee3d3fc682d56fea757870df3f6b899ba2e0b6a807af7695be6690"
 
 
 PROMPT = """You parse independent customer ordering turns. Read the supplied menu and each transcript.
@@ -53,14 +55,21 @@ def save(path, data):
 
 
 def load_cohort(args):
-    summary = read_json(args.summary)
     manifest_hash = sha256(args.manifest)
-    if manifest_hash != summary["test_manifest_sha256"]:
-        raise ValueError("Test manifest does not match the frozen summary.")
     report_hash = sha256(args.replay)
-    if report_hash not in {row["artifact_sha256"] for row in summary["results"].values()}:
-        raise ValueError("Use the original CRF or BERT replay artifact from this test run.")
     replay = read_json(args.replay)
+    if args.cohort == "public-111":
+        if manifest_hash != PUBLIC_MANIFEST_SHA256:
+            raise ValueError("Manifest does not match the original 111-clip public benchmark.")
+        if replay.get("backend") not in {"bert", "crf"} or replay.get("examples") != 111:
+            raise ValueError("Use a complete CRF or BERT replay for the original 111 clips.")
+        summary = {"examples": 111, "results": {replay["backend"]: replay}}
+    else:
+        summary = read_json(args.summary)
+        if manifest_hash != summary["test_manifest_sha256"]:
+            raise ValueError("Test manifest does not match the frozen summary.")
+        if report_hash not in {row["artifact_sha256"] for row in summary["results"].values()}:
+            raise ValueError("Use the original CRF or BERT replay artifact from this test run.")
     if replay["manifest_sha256"] != manifest_hash:
         raise ValueError("Replay refers to a different manifest.")
     rows = [json.loads(line) for line in args.manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -78,7 +87,9 @@ def load_cohort(args):
         if source["reference_text"] != row["text"]:
             raise ValueError(f"Reference transcript differs for {row['id']}.")
         if row["menu"] not in menus:
-            menu_path = args.manifest.parent / row["menu"].replace("\\", "/")
+            original_path = Path(row["menu"].replace("\\", "/"))
+            menu_path = (args.menu_dir / original_path.name if args.menu_dir else
+                         args.manifest.parent / original_path)
             digest = sha256(menu_path)
             if menu_hashes.get(menu_path.name) != {digest}:
                 raise ValueError(f"Menu bytes differ from replay: {row['menu']}")
@@ -91,7 +102,8 @@ def make_prompt(menu, rows):
 
 
 def request_llm(prompt):
-    payload = {"model": MODEL, "input": prompt, "store": False, "text": {"format": {"type": "json_object"}}}
+    payload = {"model": MODEL, "input": prompt, "store": False,
+               "reasoning": {"effort": REASONING_EFFORT}, "text": {"format": {"type": "json_object"}}}
     request = Request("https://api.openai.com/v1/responses", json.dumps(payload).encode(), headers={
         "Authorization": "Bearer " + os.environ["OPENAI_API_KEY"],
         "Content-Type": "application/json",
@@ -163,7 +175,6 @@ def line_requirements(line, menu_items):
 
 
 def classify_llm_order(order, menu):
-    """Score ready orders or a specific question for every missing field, as in the PR."""
     try:
         status = order["status"]
         lines, questions = order["lines"], order["questions"]
@@ -220,7 +231,7 @@ def evaluate(args):
                        if source == "whisper" else row["text"]} for row in cases]
             prompt = make_prompt(menu, inputs)
             control = {"prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-                       "requested_model": MODEL}
+                       "requested_model": MODEL, "reasoning_effort": REASONING_EFFORT}
             batch_name = f"{source}-{number:02d}"
             args.output.mkdir(parents=True, exist_ok=True)
             (args.output / (batch_name + ".txt")).write_text(prompt, encoding="utf-8")
@@ -256,8 +267,9 @@ def evaluate(args):
         print(f"Wrote blind prompts for {len(rows)} clips in both transcript conditions to {args.output}")
         return
     comparison = {"manifest_sha256": manifest_hash, "replay_sha256": report_hash, "examples": len(rows),
-                  "metric": "structural handled-turn rate", "order_accuracy": None,
-                  "llm_model": next(iter(model_versions))}
+                  "cohort": args.cohort, "metric": "structural handled-turn rate", "order_accuracy": None,
+                  "llm_model": next(iter(model_versions)),
+                  "reasoning_effort": REASONING_EFFORT if args.run_api else None}
     comparison["published_baselines"] = {name: {
         source: value["turn_handling"][source]["handled_turn_rate"] for source in results
     } for name, value in summary["results"].items()}
@@ -276,16 +288,19 @@ def evaluate(args):
 
 
 def comparison_table(comparison, summary):
+    title = "Public audio evaluation" if comparison["cohort"] == "public-111" else "Reserved audio test"
+    models = [model for model in ("crf", "bert") if model in summary["results"]]
+    columns = [model.upper() for model in models] + ["GPT-6.2 Sol"]
     lines = [
-        f"## Reserved audio test ({comparison['examples']} clips)",
+        f"## {title} ({comparison['examples']} clips)",
         "",
         f"LLM version: `{comparison['llm_model']}`",
         "",
-        "| Transcript source | CRF | BERT | GPT-6.2 Sol |",
-        "| --- | ---: | ---: | ---: |",
+        "| Transcript source | " + " | ".join(columns) + " |",
+        "| --- |" + " ---: |" * len(columns),
     ]
     for name, label in (("whisper", "Saved Whisper"), ("reference", "Human reference")):
-        scores = [summary["results"][model]["turn_handling"][name] for model in ("crf", "bert")]
+        scores = [summary["results"][model]["turn_handling"][name] for model in models]
         scores.append(comparison["llm"][name])
         cells = [f"{score['handled_turns']}/{comparison['examples']} ({score['handled_turn_rate']:.2%})"
                  for score in scores]
@@ -295,14 +310,27 @@ def comparison_table(comparison, summary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, default=Path("data/processed/restaurant_audio/test.jsonl"))
-    parser.add_argument("--replay", type=Path, default=Path("artifacts/final_test/crf.json"))
+    parser.add_argument("--cohort", choices=["reserved", "public-111"], default="reserved",
+                        help="Select the reserved 69 clips or the original public 111 clips.")
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--replay", type=Path)
+    parser.add_argument("--menu-dir", type=Path, help="Directory of exported menu files.")
     parser.add_argument("--summary", type=Path, default=Path("reports/final_test_summary.json"))
-    parser.add_argument("--output", type=Path, default=Path("artifacts/llm_reserved_test"))
+    parser.add_argument("--output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepare-only", action="store_true", help="Write prompts without an API request.")
     mode.add_argument("--run-api", action="store_true", help="Run GPT-6.2 Sol using OPENAI_API_KEY.")
     args = parser.parse_args()
+    if args.cohort == "public-111":
+        bundle = Path("artifacts/food_audio_111")
+        args.manifest = args.manifest or bundle / "food_audio_test.jsonl"
+        args.replay = args.replay or bundle / "bert_aug_food.json"
+        args.menu_dir = args.menu_dir or bundle / "menus"
+        args.output = args.output or Path("artifacts/llm_public_111")
+    else:
+        args.manifest = args.manifest or Path("data/processed/restaurant_audio/test.jsonl")
+        args.replay = args.replay or Path("artifacts/final_test/crf.json")
+        args.output = args.output or Path("artifacts/llm_reserved_test")
     if args.run_api and not os.environ.get("OPENAI_API_KEY"):
         parser.error("The API mode requires OPENAI_API_KEY.")
     try:
