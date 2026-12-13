@@ -161,3 +161,46 @@ class CartActionTests(unittest.TestCase):
         clean = turn('nothing', damaged)
         self.assertFalse(clean['issues'])
         self.assertEqual(len(clean['lines']), 2)
+
+
+    def test_multiple_named_size_replies(self):
+        from pathlib import Path
+        menu = Menu.load(Path(__file__).resolve().parents[1] / 'menus/coffee.json')
+        tagger = SimpleNamespace(tag=lambda words: ['O'] * len(words))
+        first = process_demo_turn(menu, {}, 'two medium lattes and an espresso and three large americanos', tagger)
+        for reply in ('make the latte large and americano small', 'make the late large and americo small',
+                      'large for the latte and small for the americano', 'make item 1 large and item 3 small'):
+            fixed = process_demo_turn(menu, first['state'], reply, tagger, edit_line=1)
+            self.assertEqual([(x['menu_item_id'], x['quantity'], x['size']) for x in fixed['lines']],
+                             [('latte', 2, 'large'), ('espresso', 1, 'not mentioned'), ('americano', 3, 'small')])
+            self.assertFalse(fixed['needs_clarification'], fixed['issues'])
+        for reply in ('make espresso large', 'make latte large and americano giant',
+                      'make latte large and latte small', 'make latte large and banana small'):
+            with self.assertRaises(ValueError, msg=reply):
+                process_demo_turn(menu, first['state'], reply, tagger, edit_line=1)
+        duplicates = process_demo_turn(menu, {}, 'one small latte and one medium latte', tagger)
+        with self.assertRaises(ValueError):
+            process_demo_turn(menu, duplicates['state'], 'make latte large', tagger)
+
+
+    def test_size_changes_and_addition_in_one_reply(self):
+        from pathlib import Path
+        menu = Menu.load(Path(__file__).resolve().parents[1] / 'menus/coffee.json')
+        tagger = SimpleNamespace(tag=lambda words: ['O'] * len(words))
+        first = process_demo_turn(menu, {}, 'one latte and one espresso and one americano', tagger)
+        for join in (' and add ', ', and add ', '. Add ', ', add ', ' and also add '):
+            reply = 'Make the latte large and americano small' + join + 'another small americano'
+            result = process_demo_turn(menu, first['state'], reply, tagger, edit_line=1)
+            self.assertEqual([(x['menu_item_id'], x['quantity'], x['size']) for x in result['lines']],
+                             [('latte', 1, 'large'), ('espresso', 1, 'not mentioned'),
+                              ('americano', 1, 'small'), ('americano', 1, 'small')])
+            self.assertFalse(result['needs_clarification'], result['issues'])
+        partial = process_demo_turn(menu, {}, 'one latte and one small americano', tagger)
+        result = process_demo_turn(menu, partial['state'], 'large and add another small americano', tagger, edit_line=1)
+        self.assertEqual(len(result['lines']), 3)
+        self.assertEqual(result['lines'][0]['size'], 'large')
+        self.assertFalse(result['needs_clarification'], result['issues'])
+        state = dict(first['state'])
+        with self.assertRaises(ValueError):
+            process_demo_turn(menu, state, 'make latte large and americano small and add a banana', tagger, edit_line=1)
+        self.assertEqual(state, first['state'])

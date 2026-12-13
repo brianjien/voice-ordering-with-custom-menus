@@ -5,6 +5,7 @@ import json
 import logging
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from difflib import SequenceMatcher
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -86,12 +87,14 @@ def process_demo_turn(menu, state, text, tagger, edit_line=None):
             raise ValueError("Name one item in your order or use its item number, such as 'remove item 2'.")
         return matches[0]
 
-    commands = re.split(r"\s+(?:and|then)\s+(?=(?:then\s+)?(?:add|remove|delete|drop|take off)\b)", text.strip(), flags=re.I)
+    commands = re.split(r"(?:\s+(?:and|then)\s+|[.!?;,]\s*)(?=(?:(?:and|then|also)\s+)*(?:add|remove|delete|drop|take off)\b)", text.strip(), flags=re.I)
     if len(commands) > 1:
         current = state
-        for command in commands:
-            command = re.sub(r"^then\s+", "", command, flags=re.I)
-            result = process_demo_turn(menu, current, command, tagger)
+        for index, command in enumerate(commands):
+            command = re.sub(r"^(?:(?:and|then|also)\s+)+", "", command, flags=re.I)
+            result = process_demo_turn(menu, current, command, tagger, edit_line if index == 0 else None)
+            if result.get("reply_unresolved"):
+                raise ValueError("Please clarify the first change before adding another item. Your order was kept.")
             current = result["state"]
         result["turn_intent"] = "cart_changes"
         return result
@@ -126,6 +129,61 @@ def process_demo_turn(menu, state, text, tagger, edit_line=None):
         session.utterance = " and ".join([*(clauses() if previous and previous["lines"] else []), addition[1]])
         result = parse(session.utterance)
         return {**result, "state": session.state(), "turn_intent": "addition"}
+
+    if previous and previous["lines"]:
+        parts = [part for part in re.split(r"\s+(?:and|then)\s+|,\s*", text.strip(" .!?"), flags=re.I) if part.strip()]
+        size_pattern = r"extra large|small|medium|large"
+        edits = []
+        for part in parts:
+            part = re.sub(r"^(?:(?:can|could) you (?:please )?|please )", "", part, flags=re.I)
+            match = re.fullmatch(r"(?:(?:make|change|set)\s+)?(?:the |my )?(.+?)\s+(?:(?:to|a|an|size)\s+)*(" + size_pattern + r")(?: please)?", part, re.I)
+            reverse = re.fullmatch(r"(" + size_pattern + r") for (?:the |my )?(.+?)(?: please)?", part, re.I)
+            if reverse:
+                target, size = reverse[2], reverse[1].lower()
+            elif match:
+                target, size = match[1], match[2].lower()
+            else:
+                continue
+            if not re.fullmatch(r"(?:item|line)\s*\d+", target, re.I) and any(word.lower() in COUNT_WORDS or word.isdigit() or word.lower() in {"add", "remove", "without", "no"} for word in tokenize(target)):
+                continue
+            target = re.sub(r"^(?:the|my)\s+", "", target, flags=re.I)
+            try:
+                number = target_line(target)
+            except ValueError:
+                ranked = []
+                spoken = " ".join(phrase_key(target))
+                for i, line in enumerate(previous["lines"], 1):
+                    item = menu.by_id.get(line["menu_item_id"])
+                    if item:
+                        score = max(SequenceMatcher(None, spoken, " ".join(alias)).ratio() for alias in Menu.aliases(item))
+                        ranked.append((score, i))
+                ranked.sort(reverse=True)
+                if not ranked or ranked[0][0] < 0.82 or len(ranked) > 1 and ranked[0][0] - ranked[1][0] < 0.12:
+                    raise ValueError("Name each drink clearly, or use its item number, such as 'make item 1 large'.")
+                number = ranked[0][1]
+            edits.append((number, size))
+        if edits:
+            if len(edits) != len(parts) or len({number for number, _ in edits}) != len(edits):
+                raise ValueError("Give one clear size for each named item. Your order was kept.")
+            chunks = clauses()
+            for number, size in edits:
+                old = previous["lines"][number - 1]
+                item = menu.by_id.get(old["menu_item_id"], {})
+                choices = Menu.resolve(size, item.get("sizes", []))
+                if len(choices) != 1:
+                    raise ValueError(f"{item.get('name', 'This item')} does not offer size {size}.")
+                local = OrderSession(menu, {"menu_id": menu.id, "utterance": chunks[number - 1]})
+                updated = local.process(f"make it {size}", tagger)
+                if len(updated["lines"]) != 1 or updated["lines"][0]["size"] != choices[0]["id"]:
+                    raise ValueError("Could not apply that size change. Your order was kept.")
+                chunks[number - 1] = updated["order_text"]
+            session.utterance = " and ".join(chunks)
+            result = parse(session.utterance)
+            before = [(line["menu_item_id"], line["quantity"]) for line in previous["lines"]]
+            after = [(line["menu_item_id"], line["quantity"]) for line in result["lines"]]
+            if before != after:
+                raise ValueError("Could not apply those changes without changing other items. Your order was kept.")
+            return {**result, "state": session.state(), "turn_intent": "clarification_reply"}
 
     removal = re.fullmatch(r"(?:(?:can|could|would) you (?:please )?|please )?(?:remove|delete|cancel|drop|take off)\s+(.+?)(?:\s+from (?:my|the) order)?[.!?]*", text.strip(), re.I)
     if removal and removal[1].lower() not in {"order", "the order", "everything"}:
